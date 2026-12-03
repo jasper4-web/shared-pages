@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FFFFFF">
+<title>AVRS · Send to customer (demo)</title>
+<style>
+/* The look is copied from the AVRS field app (src/app.css): light, the phone's own font, big tap targets. */
+:root{color-scheme:only light;
+--bg:#F3F5F9;--panel:#FFFFFF;--panel2:#F2F4F8;--ink:#0B1220;--mut:#343C4C;--dim:#5A6273;
+--line:rgba(11,18,32,.12);--line2:rgba(11,18,32,.28);
+--brand:#253993;--brand-solid:#253993;--bad-solid:#B42318;--tint:#EDF0F9;--tint2:#DADEEF;--focus:#4F6BE0;
+--far:#8A5A12;--far-bg:#FBF3E6;--bad:#B42318;--bad-bg:#FEF3F2;--ok:#067647;--ok-bg:#ECFDF3;
+--body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+--safe-b:env(safe-area-inset-bottom,0px);--bh:36px}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere;padding-top:var(--bh)}
+body.lock{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+a,button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
+a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:10px}
+h1,h2,h3{letter-spacing:-.01em;line-height:1.15}
+
+/* demo banner */
+#demo{position:fixed;top:0;left:0;right:0;z-index:50;min-height:36px;background:#0B1220;color:#fff;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 4px;font-size:12px;font-weight:600;padding:0 6px;text-align:center;letter-spacing:-.01em}
+#demo span{padding:6px 0}
+#demo button{background:none;border:0;color:#AFC0FF;font-weight:700;text-decoration:underline;min-height:36px;padding:0 6px;font-size:12px}
+
+/* app frame (top bar, home, bottom nav) */
+#app{max-width:560px;margin:0 auto;min-height:calc(100vh - var(--bh));padding-bottom:calc(76px + var(--safe-b))}
+#top{position:sticky;top:var(--bh);z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:8px 14px;display:flex;align-items:center;gap:10px}
+.av{width:44px;height:44px;border-radius:50%;background:var(--brand-solid);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
+.who{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.who b{font-size:16px}.who small{font-size:13.5px;color:var(--dim);font-weight:600}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+#nav .row{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+#nav button{background:none;border:0;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--dim);padding:0}
+#nav button svg{width:23px;height:23px}
+#nav button[aria-current=page]{color:var(--brand)}
+main.home{padding:12px 14px 20px}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 2px 10px}
+.hrow h2{font-size:21px}.hrow small{font-size:14px;color:var(--dim);font-weight:600}
+.ev{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--brand);border-radius:12px;padding:11px 13px;color:var(--ink)}
+.ev .t{font-size:13px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.04em;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ev .j{display:block;font-weight:700;font-size:17px;margin-top:2px}
+.ev .c{display:block;font-size:14.5px;color:var(--mut);margin-top:1px}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.03em;border-radius:999px;padding:3px 8px;text-transform:none}
+.pill.done{background:var(--ok-bg);color:var(--ok)}
+.pill.wait{background:var(--tint);color:var(--brand)}
+.pill.grey{background:var(--panel2);color:var(--dim)}
+.hint{font-size:14px;color:var(--dim);margin:12px 4px 0}
+
+/* cards, buttons, fields (app.css) */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:12px}
+.person{display:flex;align-items:center;gap:11px}
+.in{width:40px;height:40px;border-radius:50%;background:var(--tint);color:var(--brand);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13.5px;flex:none}
+.person b{display:block;font-size:17px;line-height:1.25}
+.person small{display:block;font-size:14px;color:var(--mut);line-height:1.3}
+.f{margin-top:8px}
+.f div{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.f dt{color:var(--mut);flex:none}
+.f dd{font-weight:650;text-align:right}
+.note{font-size:14px;color:var(--mut);margin-top:8px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0 4px}
+.btn{display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;border-radius:12px;border:1.5px solid var(--line2);background:var(--panel);font-weight:700;font-size:15.5px;text-decoration:none;color:var(--ink);padding:0 12px;text-align:center}
+.btn svg{width:20px;height:20px;flex:none}
+.btn.primary{background:var(--brand-solid);border-color:var(--brand-solid);color:#fff}
+.btn[disabled]{opacity:.55;cursor:default}
+.btn.wide{width:100%;margin-top:10px}
+.act{flex-direction:column;gap:3px;font-size:13.5px;min-height:62px}
+.in-f{width:100%;min-height:50px;border:1.5px solid var(--line2);border-radius:12px;padding:12px 14px;font-size:16px;background:var(--panel);display:block}
+textarea.in-f{min-height:76px;resize:vertical;line-height:1.4}
+.fl{display:block;font-size:13.5px;font-weight:650;color:var(--mut);margin:10px 2px 5px}
+.lbl{font-size:13px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin:12px 2px 6px}
+.lnk{background:none;border:0;padding:0 4px;min-height:44px;font-weight:700;color:var(--brand);font-size:inherit}
+.vinadd{margin:-10px 0}
+.nt{padding:8px 0;border-bottom:1px solid var(--line)}
+.nt p{font-size:15px;line-height:1.4}
+.nt small{display:flex;align-items:center;font-size:12.5px;color:var(--dim);margin-top:2px}
+.nt small .lnk{font-size:12.5px;min-height:36px}
+.ph{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#ntext{margin-top:10px;min-height:70px}
+.ck-share{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.qprev{font-size:14.5px;color:var(--mut);background:var(--panel2);border-radius:10px;padding:10px 12px;margin:0}
+.qprev b{color:var(--ink);font-weight:650}
+.demo-note{font-size:14px;color:var(--mut);background:var(--panel);border:1px dashed var(--line2);border-radius:10px;padding:9px 12px;margin:0 0 12px}
+.ask{background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:14px;margin-top:14px}
+.ask p{font-size:15.5px;font-weight:650}
+.ask .row2{margin-top:10px}
+
+/* bottom sheet (app.css) */
+.sheet-layer{position:fixed;left:0;right:0;bottom:0;top:var(--bh);z-index:20;background:rgba(11,18,32,.42);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:calc(100vh - var(--bh) - 10px);max-height:calc(100dvh - var(--bh) - 10px);overflow-y:auto;overscroll-behavior:contain;border-radius:18px 18px 0 0;padding:6px 14px calc(18px + var(--safe-b))}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line2);margin:6px auto 8px}
+.sheet h3{font-size:20px;margin:2px 2px 2px}
+.sheet .sub{color:var(--mut);font-size:14.5px;margin:2px 2px 10px}
+.sheet .close{float:right;background:none;border:0;font-weight:700;color:var(--brand);min-height:44px;min-width:64px}
+.back{background:none;border:0;color:var(--brand);font-weight:700;font-size:15.5px;min-height:44px;padding:0 6px 0 2px}
+.savebar{position:sticky;bottom:calc(-18px - var(--safe-b));margin:14px -14px calc(-18px - var(--safe-b));padding:10px 14px calc(14px + var(--safe-b));background:var(--bg);border-top:1px solid var(--line);z-index:2}
+.savebar .btn.wide{margin-top:0}
+.savebar .row2{margin-top:0}
+.cnt{font-size:14px;font-weight:650;color:var(--mut);text-align:center;margin:0 0 8px}
+
+/* the new Send to customer pieces */
+.sendbtn{margin:2px 0 12px}
+.sent-h{display:block;font-size:14.5px;margin:14px 2px 2px}
+.sline{border-top:1px solid var(--line);padding:9px 2px 2px}
+.sline:first-of-type{border-top:0}
+.sline b{display:block;font-size:15px}
+.sline small{display:block;font-size:13.5px;color:var(--mut);margin-top:1px}
+.sline .pill{margin-top:5px}
+.sacts{display:flex;gap:14px;margin-top:2px}
+.sacts .lnk{padding:0 8px;min-width:52px}
+.sacts .lnk.off{color:var(--bad)}
+.sline.isoff b,.sline.isoff small{color:var(--dim)}
+.lock{font-size:13.5px;color:var(--mut);background:var(--tint);border-radius:10px;padding:9px 11px;margin:12px 0 4px}
+.sendhd{display:flex;align-items:center;gap:10px;clear:both}
+.sendhd h3{flex:1;min-width:0}
+.dots{display:flex;gap:5px;flex:none}
+.dots i{width:9px;height:9px;border-radius:50%;background:#CDD2E0}
+.dots i.on{background:var(--brand-solid)}
+.pk-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 8px;margin:0 2px 2px}
+.pk-top p{font-size:14.5px;color:var(--mut)}
+.pk-top span{display:flex;align-items:center;color:var(--dim)}
+.pk-top .lnk{padding:0 8px;min-width:52px}
+.grp{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin:14px 2px 6px;color:var(--dim)}
+.grp i{width:10px;height:10px;border-radius:50%;flex:none}
+.grp.r{color:#c0362c}.grp.r i{background:#c0362c}
+.grp.y{color:#8a5300}.grp.y i{background:#9a5b00}
+.grp.g{color:#17793F}.grp.g i{background:#17793F}
+.pk-card{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;margin-bottom:8px}
+.pk-card.on{border-color:var(--brand);background:#F7F8FD}
+.pk-row{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;padding:12px;min-height:56px;color:var(--ink);border-radius:12px}
+.cb{width:26px;height:26px;border-radius:7px;border:2px solid #7D879B;background:#fff;flex:none;position:relative}
+.cb.on{background:var(--brand-solid);border-color:var(--brand-solid)}
+.cb.on::after,.tk.on::after{content:"";position:absolute;left:7px;top:2px;width:7px;height:13px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.pk-t{flex:1;min-width:0}
+.pk-t b{display:block;font-size:15.5px;line-height:1.3}
+.pk-t small{display:block;font-size:13.5px;color:var(--mut);margin-top:2px}
+.pk-ph{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px 50px}
+/* grey boxes stand in for photos */
+.gph{position:relative;width:68px;height:68px;border-radius:9px;background:repeating-linear-gradient(135deg,#d9dce3 0 8px,#cdd1da 8px 16px);border:1px solid var(--line);display:flex;align-items:flex-end;padding:4px;flex:none;overflow:hidden}
+.gph .pl{font-size:10.5px;font-weight:700;color:#3f4552;background:rgba(255,255,255,.9);border-radius:4px;padding:1px 4px;line-height:1.2;text-align:left}
+button.gph{width:80px;height:80px}
+.gph.out{filter:grayscale(1);opacity:.55}
+.tk{position:absolute;top:5px;right:5px;width:26px;height:26px;border-radius:7px;border:2px solid #fff;background:rgba(11,18,32,.35)}
+.tk.on{background:var(--brand-solid)}
+.choice{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.qchoice{display:block;width:100%;text-align:left;background:var(--panel);border:1.5px solid var(--line2);border-radius:12px;padding:13px 14px;color:var(--ink)}
+.qchoice b{display:block;font-size:16px}
+.qchoice span{display:block;font-size:14px;color:var(--mut);margin-top:2px}
+.qchoice.pri{border:2px solid var(--brand);background:#F7F8FD}
+.qchoice.dis{background:var(--panel2);border-style:dashed}
+.qchoice.dis b{color:var(--mut)}
+.flag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px;background:#F5A623;color:#2a1a00}
+.imsg{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.imsg-to{font-size:14px;color:var(--mut);border-bottom:1px solid var(--line);padding:0 2px 8px;margin-bottom:10px}
+.imsg-to b{color:var(--ink)}
+.imsg .ph{justify-content:flex-end;margin:0 0 8px}
+.bub{margin-left:auto;max-width:88%;width:max-content;background:#0A84FF;color:#fff;border-radius:18px 18px 4px 18px;padding:9px 13px;font-size:15.5px;line-height:1.35;white-space:pre-wrap}
+.bub .blink{text-decoration:underline}
+.okcard{display:flex;gap:10px;align-items:flex-start;background:var(--ok-bg);color:var(--ok);border-radius:12px;padding:12px 13px;font-weight:650;font-size:15px;margin:4px 0 6px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--bh) + 8px);pointer-events:none;z-index:60;width:max-content;max-width:calc(100% - 28px);background:var(--ink);color:#fff;border-radius:12px;padding:11px 16px;font-weight:600;font-size:14.5px;box-shadow:0 6px 20px rgba(11,18,32,.25);text-align:center}
+
+/* the preview frame */
+.pv{background:#E4E8F0;border-radius:16px;padding:10px;border:1px solid var(--line)}
+
+/* what the customer opens (the report page's look, worker.mjs reportPage) */
+#cust{position:fixed;left:0;right:0;bottom:0;top:var(--bh);z-index:30;background:#f3f5f9;overflow-y:auto;overscroll-behavior:contain}
+.cp-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#E9DFC9;color:#4a3a18;font-size:13.5px;font-weight:700;padding:0 10px 0 14px;min-height:48px}
+.cp-bar .lnk{color:#253993;font-size:15px}
+.cp-url{background:#fff;border-bottom:1px solid #e3e7ee;padding:8px 14px}
+.cp-url span{display:block;max-width:560px;margin:0 auto;background:#EEF0F4;border-radius:10px;font-size:13px;color:#5b6575;padding:6px 10px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp{max-width:680px;margin:0 auto;padding:16px 16px 40px}
+.cpx{font-size:16px;line-height:1.45;color:#16202f}
+.cpx .hd{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #e3e7ee;border-radius:14px;padding:14px}
+.cpx .logo{width:52px;height:52px;border-radius:12px;background:#253993;color:#fff;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none}
+.cpx h1{margin:0;font-size:19px}
+.cpx .hd p{margin:2px 0 0;color:#5b6575;font-size:14px}
+.cpx .msg{background:#fff;border:1px solid #e3e7ee;border-radius:12px;padding:12px 14px;margin-top:10px;white-space:pre-wrap}
+.cpx .item{display:flex;gap:12px;background:#fff;border:1px solid #e3e7ee;border-radius:12px;padding:12px 14px;margin:8px 0}
+.cpx .dot{flex:none;width:14px;height:14px;border-radius:50%;margin-top:4px}
+.cpx .item.r .dot{background:#c0362c}.cpx .item.y .dot{background:#a8660b}.cpx .item.g .dot{background:#1f8a4c}.cpx .item.n .dot{background:#253993}
+.cpx .item .t{flex:1;min-width:0}
+.cpx .item b{display:block}
+.cpx .item small{display:block;color:#5b6575;font-size:13px}
+.cpx .item p{margin:4px 0 0;white-space:pre-wrap}
+.cpx .item .t>p:first-child{margin-top:0}
+.cpx .wph{display:flex;align-items:flex-end;width:100%;height:170px;border-radius:8px;margin-top:8px;padding:6px;background:repeating-linear-gradient(135deg,#d9dce3 0 10px,#cdd1da 10px 20px)}
+.cpx .wph span{font-size:12px;font-weight:700;color:#3f4552;background:rgba(255,255,255,.9);border-radius:5px;padding:2px 6px}
+.cpx h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:20px 4px 8px;color:#5b6575}
+.cpx .counts{display:flex;gap:8px;margin:8px 0}
+.cpx .counts span{flex:1;text-align:center;border-radius:10px;padding:10px 4px;font-weight:700;font-size:15px}
+.cpx .counts .r{background:#fdecea;color:#c0362c}.cpx .counts .y{background:#fdf3e1;color:#a8660b}.cpx .counts .g{background:#e7f6ed;color:#1f8a4c}
+.cpx .rsheet{background:#fff;border:1px solid #e3e7ee;border-radius:12px;padding:4px 14px 8px}
+.cpx table{width:100%;border-collapse:collapse;font-size:14px}
+.cpx td{padding:7px 2px;border-bottom:1px solid #eef1f5;vertical-align:top}
+.cpx tr:last-child td{border-bottom:0}
+.cpx td small{display:block;color:#5b6575;font-size:12.5px}
+.cpx td .m{color:#5b6575}
+.cpx td.res{width:70px;font-weight:700;font-size:13px;white-space:nowrap}
+.cpx td.res i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.cpx td.res.g{color:#1f8a4c}.cpx td.res.g i{background:#1f8a4c}.cpx td.res.y{color:#a8660b}.cpx td.res.y i{background:#a8660b}.cpx td.res.r{color:#c0362c}.cpx td.res.r i{background:#c0362c}
+.cpx .foot{margin-top:18px;background:#fff;border:1px solid #e3e7ee;border-radius:12px;padding:16px;text-align:center}
+.cpx .foot span{display:block;color:#5b6575;font-size:14px;margin-top:2px}
+.cpx .pdf{display:block;width:100%;margin-top:14px;min-height:50px;padding:12px;border:0;border-radius:12px;background:#253993;color:#fff;font-weight:600;font-size:16px}
+.cpx .offmsg{background:#fff;border:1px solid #e3e7ee;border-radius:12px;padding:18px 16px;font-size:16px}
+</style>
+</head>
+<body>
+<div id="demo" role="note"><span>Demo · made-up customer · nothing really sends</span><button type="button" data-act="restart" id="restart">Start over</button></div>
+
+<div id="app">
+  <header id="top"><div class="av">AV</div><div class="who"><b>AVRS Automotive</b><small>Anthony</small></div></header>
+  <main class="home" id="home"></main>
+  <nav id="nav"><div class="row" id="navrow"></div></nav>
+</div>
+<div id="sheet" class="sheet-layer" hidden></div>
+<div id="cust" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+  // ---------- made-up data only: no real customer, no real photos, no prices ----------
+  var CUST = { name: "Dana Reyes", first: "Dana", init: "DR", phone: "(555) 010-0142", car: "2014 Honda Civic", short: "Civic", miles: "128,400", email: "d••••@example.com" };
+  var BIZ = { name: "AVRS Automotive", owner: "Anthony", init: "AV" };
+  var NOTES = [
+    { id: "n1", text: "Fuel pump weak, 38 psi. Needs replacing.", at: "10:22 AM", photos: ["old fuel pump", "gauge reading"] },
+    { id: "n2", text: "Front pads about 4 mm. Rotors look fine.", at: "10:41 AM", photos: ["front brake pads"] },
+    { id: "n3", text: "Pump ordered, here Friday.", at: "10:55 AM", photos: [] }
+  ];
+  var ITEMS = [
+    { id: "fp", name: "Fuel pump pressure", r: "r", meas: "38 psi", note: "This is why it stalls when the engine is warm.", photos: ["fuel pressure gauge"] },
+    { id: "pads", name: "Front brake pads", r: "y", meas: "4 mm", note: "About 4 mm left. Plan on new pads in the next few months.", photos: [] },
+    { id: "belt", name: "Serpentine belt", r: "y", meas: "Small cracks", note: "Small cracks starting. Worth changing at your next oil change.", photos: ["belt cracks"] },
+    { id: "bat", name: "Battery", r: "g", meas: "12.6 V", note: "", photos: [] },
+    { id: "tires", name: "Tire tread", r: "g", meas: "LF 6 · RF 6 · LR 7 · RR 7/32", note: "", photos: [] },
+    { id: "rear", name: "Rear brakes", r: "g", meas: "6 mm", note: "", photos: [] },
+    { id: "oil", name: "Engine oil level", r: "g", meas: "", note: "", photos: [] },
+    { id: "cool", name: "Coolant", r: "g", meas: "", note: "", photos: [] },
+    { id: "air", name: "Engine air filter", r: "g", meas: "", note: "", photos: [] },
+    { id: "wip", name: "Wiper blades", r: "g", meas: "", note: "", photos: [] },
+    { id: "lights", name: "Headlights & brake lights", r: "g", meas: "", note: "", photos: [] }
+  ];
+  var RATE = { r: "Now", y: "Soon", g: "Good" }, RLONG = { r: "Needs attention now", y: "Coming up soon", g: "Good" }, RANK = { r: 0, y: 1, g: 2 };
+  var TOP_DEF = "Hi " + CUST.first + ", here's what I found on your " + CUST.short + " today.";
+  var NOW = new Date(), MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var DAY = MON[NOW.getMonth()] + " " + NOW.getDate();
+
+  function svg(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>"; }
+  var I = {
+    phone: svg('<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>'),
+    text: svg('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),
+    map: svg('<path d="M3 11l19-9-9 19-2-8-8-2z"/>'),
+    bell: svg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'),
+    cam: svg('<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>'),
+    send: svg('<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>'),
+    home: svg('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>'),
+    cal: svg('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'),
+    inbox: svg('<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>'),
+    users: svg('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>')
+  };
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function fmtTime(d) { var h = d.getHours(), m = d.getMinutes(), ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return h + ":" + (m < 10 ? "0" : "") + m + " " + ap; }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
+  function tok() { var a = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789", s = ""; for (var i = 0; i < 24; i++) s += a.charAt(Math.floor(Math.random() * a.length)); return s; }
+  function linkFor(t) { return "https://avrs….workers.dev/s/" + t; }
+
+  // ---------- state (memory only: nothing saved, nothing sent) ----------
+  var S;
+  function emptyPick() { return { notes: {}, photos: {}, items: {}, whole: false }; }
+  function fresh() { S = { sheet: "job", step: "pick", pick: emptyPick(), words: {}, sends: [], arm: null, how: null, pend: null, custIdx: null }; }
+
+  function word(k, def) { return S.words[k] != null ? S.words[k] : def; }
+  function pickedNotes() { return NOTES.filter(function (n) { return S.pick.notes[n.id]; }); }
+  function pickedPhotos(n) { return n.photos.filter(function (p, i) { return S.pick.photos[n.id + ":" + i]; }); }
+  function pickedItems() { return ITEMS.filter(function (it) { return S.pick.items[it.id]; }).sort(function (a, b) { return RANK[a.r] - RANK[b.r]; }); }
+  function counts() {
+    var n = pickedNotes(), it = pickedItems(), ph = 0;
+    n.forEach(function (x) { ph += pickedPhotos(x).length; });
+    it.forEach(function (x) { ph += x.photos.length; });
+    return { notes: n.length, photos: ph, items: it.length, whole: S.pick.whole };
+  }
+  function countTxt(c) {
+    var p = [];
+    if (c.notes) p.push(plural(c.notes, "note"));
+    if (c.photos) p.push(plural(c.photos, "photo"));
+    if (c.items) p.push(plural(c.items, "item"));
+    if (c.whole) p.push("the whole report");
+    return p.join(", ");
+  }
+  function anyPicked() { var c = counts(); return !!(c.notes || c.items || c.whole); }
+
+  // the frozen copy of exactly what goes: built from his ticks and his words for the customer
+  function buildData() {
+    var parts = [];
+    pickedNotes().forEach(function (n) {
+      var w = String(word("n:" + n.id, n.text)).trim(), ph = pickedPhotos(n);
+      if (!w && !ph.length) return;
+      parts.push({ kind: "note", words: w, photos: ph });
+    });
+    pickedItems().forEach(function (it) {
+      parts.push({ kind: "item", name: it.name, r: it.r, meas: it.meas, words: String(word("i:" + it.id, it.note)).trim(), photos: it.photos.slice() });
+    });
+    return { top: String(word("top", TOP_DEF)).trim(), parts: parts, whole: S.pick.whole };
+  }
+
+  // ---------- the customer's page (same builder for the preview and the page) ----------
+  function wph(label) { return '<div class="wph"><span>' + esc(label) + "</span></div>"; }
+  function custBody(d) {
+    var out = '<div class="cpx"><div class="hd"><div class="logo">' + BIZ.init + '</div><div><h1>' + esc(BIZ.name) + "</h1><p>For " + esc(CUST.first) + " · " + esc(CUST.car) + " · " + esc(DAY) + " · by " + esc(BIZ.owner) + "</p></div></div>";
+    if (d.top) out += '<div class="msg">' + esc(d.top) + "</div>";
+    d.parts.forEach(function (p) {
+      if (p.kind === "note") out += '<div class="item n"><div class="dot"></div><div class="t">' + (p.words ? "<p>" + esc(p.words) + "</p>" : "") + p.photos.map(wph).join("") + "</div></div>";
+      else out += '<div class="item ' + p.r + '"><div class="dot"></div><div class="t"><b>' + esc(p.name) + "</b><small>" + esc([p.meas, RLONG[p.r]].filter(Boolean).join(" · ")) + "</small>" + (p.words ? "<p>" + esc(p.words) + "</p>" : "") + p.photos.map(wph).join("") + "</div></div>";
+    });
+    if (d.whole) {
+      var n = { r: 0, y: 0, g: 0 }; ITEMS.forEach(function (x) { n[x.r]++; });
+      var rows = ITEMS.slice().sort(function (a, b) { return RANK[a.r] - RANK[b.r]; }).map(function (x) {
+        return "<tr><td>" + esc(x.name) + (x.meas ? ' <span class="m">· ' + esc(x.meas) + "</span>" : "") + (x.note ? "<small>" + esc(x.note) + "</small>" : "") + '</td><td class="res ' + x.r + '"><i></i>' + RATE[x.r] + "</td></tr>";
+      }).join("");
+      out += '<h2>Full inspection · ' + ITEMS.length + ' points</h2><div class="counts"><span class="r">' + n.r + ' now</span><span class="y">' + n.y + ' soon</span><span class="g">' + n.g + ' good</span></div><div class="rsheet"><table>' + rows + "</table></div>";
+    }
+    out += '<div class="foot">Questions? Call or text ' + esc(BIZ.owner) + "<span>(his number shows here)</span></div>";
+    out += '<button type="button" class="pdf" data-act="pdf">Save as PDF</button></div>';
+    return out;
+  }
+
+  // ---------- home behind the sheet ----------
+  function homeHtml() {
+    return '<div class="hrow"><div><h2>Today</h2><small>' + esc(DAY) + '</small></div></div>' +
+      '<button class="ev" data-act="open-job" id="jobCard"><span class="t">10:00 AM <span class="pill done">Done</span></span><span class="j">Diagnostic</span><span class="c">' + esc(CUST.name) + " · " + esc(CUST.car) + "</span></button>" +
+      '<p class="hint">Tap the job to open it.</p>';
+  }
+  function navHtml() {
+    var T = [["Home", I.home], ["Calendar", I.cal], ["Requests", I.inbox], ["Reminders", I.bell], ["Customers", I.users]];
+    return T.map(function (t, i) { return '<button data-act="nope"' + (i === 0 ? ' aria-current="page"' : "") + ">" + t[1] + "<span>" + t[0] + "</span></button>"; }).join("");
+  }
+
+  // ---------- 1 + 7: the job ----------
+  function noteHtml(n) {
+    return '<div class="nt"><p>' + esc(n.text) + "</p>" + (n.photos.length ? '<div class="ph">' + n.photos.map(function (p) { return '<div class="gph"><span class="pl">' + esc(p) + "</span></div>"; }).join("") + "</div>" : "") +
+      "<small>Today, " + esc(n.at) + ' · <button class="lnk" data-act="nope">Delete</button></small></div>';
+  }
+  function sentLine(s, i) {
+    var how = s.how === "photos" ? "Text with photos" : "Text";
+    return '<div class="sline' + (s.off ? " isoff" : "") + '" data-sent="' + i + '"><b>Today ' + esc(fmtTime(s.at)) + " · " + how + "</b><small>" + esc(s.summary) + "</small>" +
+      (s.off ? '<span class="pill grey">Turned off</span>' : !s.sent ? '<span class="pill wait">Not sent yet</span>' : "") +
+      '<div class="sacts"><button class="lnk" data-act="s-open" data-i="' + i + '">Open</button>' +
+      (s.off ? "" : '<button class="lnk off" data-act="s-off" data-i="' + i + '">' + (S.arm === "off-" + i ? "Tap again to turn off" : "Turn off") + "</button>") + "</div></div>";
+  }
+  function jobHtml() {
+    var out = '<h3>Diagnostic · 1 hr</h3><p class="sub">Today, 10:00 AM – 11:00 AM · done</p>';
+    out += '<div class="card"><div class="person"><div class="in">' + CUST.init + "</div><div><b>" + esc(CUST.name) + "</b><small>" + esc(CUST.phone) + "</small></div></div>" +
+      '<div class="row3"><button class="btn act" data-act="nope">' + I.phone + 'Call</button><button class="btn act" data-act="nope">' + I.text + 'Text</button><button class="btn act" data-act="nope">' + I.map + "Directions</button></div>" +
+      '<dl class="f"><div><dt>Car</dt><dd>' + esc(CUST.car) + '</dd></div><div><dt>VIN</dt><dd><button class="lnk vinadd" data-act="nope">Add VIN ›</button></dd></div><div><dt>Mileage</dt><dd>' + esc(CUST.miles) + "</dd></div></dl></div>";
+    out += '<div class="lbl">Inspection &amp; checklist</div><div class="card"><p class="note" style="margin:0 0 10px">Report made today · 1 now · 2 soon · 8 good</p>' +
+      '<button class="btn primary wide" style="margin-top:0" data-act="nope">Open the checklist</button>' +
+      '<div class="ck-share"><button class="btn primary" data-act="send-whole" id="textWhole">Text it to ' + esc(CUST.first) + '</button><button class="btn" data-act="nope">Open the report</button><button class="btn" data-act="nope">Copy link</button></div></div>';
+    out += '<div class="lbl">Notes &amp; photos</div><div class="card"><div id="nlist">' + NOTES.map(noteHtml).join("") + "</div>" +
+      '<textarea id="ntext" class="in-f" placeholder="What you found, parts used, what\'s next…"></textarea>' +
+      '<div class="row2"><button class="btn" data-act="nope">' + I.cam + 'Add photos</button><button class="btn primary" data-act="nope">Save note</button></div></div>';
+    if (!S.sends.length) out += '<button class="btn primary wide sendbtn" data-act="send-open" id="sendBtn">' + I.send + "Send to customer</button>";
+    else out += '<div class="lbl" id="sentLbl">Send to customer</div><div class="card" id="sentCard"><button class="btn primary wide" style="margin-top:0" data-act="send-open" id="sendBtn">' + I.send + "Send more to " + esc(CUST.first) + "</button>" +
+      '<b class="sent-h">Sent on this job</b><div id="sentList">' + S.sends.map(sentLine).join("") + '</div><p class="lock">🔒 Your private notes never go.</p></div>';
+    out += '<div class="row2"><button class="btn" data-act="nope">' + I.bell + 'Remind me</button><button class="btn" data-act="nope">Customer card</button></div>';
+    out += '<button class="btn wide" data-act="nope" id="qip">Quote given in person</button>';
+    return out;
+  }
+
+  // ---------- 2-5: the send sheet ----------
+  function head(back, title, n) {
+    var d = ""; if (n) { d = '<span class="dots" aria-label="Step ' + n + ' of 4">'; for (var i = 1; i <= 4; i++) d += '<i' + (i <= n ? ' class="on"' : "") + "></i>"; d += "</span>"; }
+    return (back ? '<button class="back" data-act="' + back[0] + '">‹ ' + back[1] + "</button>" : "") + '<div class="sendhd"><h3>' + title + "</h3>" + d + "</div>";
+  }
+  function pickNote(n) {
+    var on = !!S.pick.notes[n.id], np = n.photos.length;
+    return '<div class="pk-card' + (on ? " on" : "") + '"><button class="pk-row" data-act="tg-note" data-id="' + n.id + '" aria-pressed="' + on + '"><span class="cb' + (on ? " on" : "") + '"></span><span class="pk-t"><b>' + esc(n.text) + "</b><small>" +
+      (np ? plural(np, "photo") + " · each has its own tick" : "No photos") + "</small></span></button>" +
+      (np ? '<div class="pk-ph">' + n.photos.map(function (p, i) {
+        var po = !!S.pick.photos[n.id + ":" + i];
+        return '<button class="gph' + (po ? "" : " out") + '" data-act="tg-photo" data-id="' + n.id + '" data-i="' + i + '" aria-pressed="' + po + '" aria-label="Photo: ' + esc(p) + '"><span class="pl">' + esc(p) + '</span><i class="tk' + (po ? " on" : "") + '"></i></button>';
+      }).join("") + "</div>" : "") + "</div>";
+  }
+  function pickItem(it) {
+    var on = !!S.pick.items[it.id], sub = [it.meas || RATE[it.r]]; if (it.photos.length) sub.push(plural(it.photos.length, "photo"));
+    return '<div class="pk-card' + (on ? " on" : "") + '"><button class="pk-row" data-act="tg-item" data-id="' + it.id + '" aria-pressed="' + on + '"><span class="cb' + (on ? " on" : "") + '"></span><span class="pk-t"><b>' + esc(it.name) + "</b><small>" + esc(sub.join(" · ")) + "</small></span></button></div>";
+  }
+  function pickHtml() {
+    var c = counts(), any = anyPicked(), out = head(["to-job", "Job"], "Send to " + esc(CUST.first), 1);
+    out += '<div class="pk-top"><p>Pick what ' + esc(CUST.first) + ' gets.</p><span><button class="lnk" data-act="sel-all" id="selAll">Select all</button>·<button class="lnk" data-act="sel-none" id="selNone">None</button></span></div>';
+    out += '<div class="grp">Notes &amp; photos</div>' + NOTES.map(pickNote).join("");
+    ["r", "y", "g"].forEach(function (r) { var its = ITEMS.filter(function (x) { return x.r === r; }); out += '<div class="grp ' + r + '"><i></i>' + RATE[r] + " · " + its.length + "</div>" + its.map(pickItem).join(""); });
+    var w = S.pick.whole;
+    out += '<div class="grp">The whole report</div><div class="pk-card' + (w ? " on" : "") + '"><button class="pk-row" data-act="tg-whole" id="tgWhole" aria-pressed="' + w + '"><span class="cb' + (w ? " on" : "") + '"></span><span class="pk-t"><b>The whole report</b><small>All ' + ITEMS.length + " points: 1 now · 2 soon · 8 good</small></span></button></div>";
+    out += '<p class="lock">🔒 Your private notes are never in this list.</p>';
+    out += '<div class="savebar"><p class="cnt" id="pkCount">' + (any ? "Next: " + esc(countTxt(c)) : "Nothing picked yet") + '</p><button class="btn primary wide" data-act="to-words" id="pkNext"' + (any ? "" : " disabled") + ">Next</button></div>";
+    return out;
+  }
+  function wordsHtml() {
+    var out = head(["to-pick", "Back"], "Your words", 2) + '<p class="sub">Change anything for ' + esc(CUST.first) + ". Your own notes stay as you wrote them.</p>";
+    out += '<label class="fl" for="w-top">Line on top</label><textarea id="w-top" class="in-f" data-w="top" maxlength="200" rows="2">' + esc(word("top", TOP_DEF)) + "</textarea>";
+    pickedNotes().forEach(function (n) {
+      var ph = pickedPhotos(n);
+      out += '<div class="lbl">Note' + (ph.length ? " · " + plural(ph.length, "photo") : "") + '</div><div class="card"><p class="qprev"><b>Your note (stays as is):</b> ' + esc(n.text) + "</p>" +
+        '<label class="fl" for="w-' + n.id + '">What ' + esc(CUST.first) + ' reads</label><textarea id="w-' + n.id + '" class="in-f" data-w="n:' + n.id + '" maxlength="600" rows="3">' + esc(word("n:" + n.id, n.text)) + "</textarea>" +
+        (ph.length ? '<div class="ph">' + ph.map(function (p) { return '<div class="gph"><span class="pl">' + esc(p) + "</span></div>"; }).join("") + "</div>" : "") + "</div>";
+    });
+    pickedItems().forEach(function (it) {
+      out += '<div class="lbl">' + esc(it.name) + " · " + RATE[it.r] + '</div><div class="card">' + (it.note ? '<p class="qprev"><b>Your checklist note (stays as is):</b> ' + esc(it.note) + "</p>" : "") +
+        '<label class="fl" for="w-' + it.id + '">What ' + esc(CUST.first) + ' reads</label><textarea id="w-' + it.id + '" class="in-f" data-w="i:' + it.id + '" maxlength="600" rows="2" placeholder="Add a line for ' + esc(CUST.first) + ' (optional)">' + esc(word("i:" + it.id, it.note)) + "</textarea>" +
+        (it.photos.length ? '<div class="ph">' + it.photos.map(function (p) { return '<div class="gph"><span class="pl">' + esc(p) + "</span></div>"; }).join("") + "</div>" : "") + "</div>";
+    });
+    if (S.pick.whole) out += '<div class="lbl">The whole report</div><div class="card"><p class="note" style="margin:0">All ' + ITEMS.length + " points go as they are, with your checklist notes for the customer.</p></div>";
+    out += '<div class="savebar"><button class="btn primary wide" data-act="to-preview" id="wNext">Next: preview</button></div>';
+    return out;
+  }
+  function previewHtml() {
+    return head(["to-words", "Back"], "Preview", 3) + '<p class="sub">This is exactly what ' + esc(CUST.first) + " gets. Nothing has gone yet.</p>" +
+      '<div class="pv" id="pv">' + custBody(buildData()) + "</div>" +
+      '<div class="savebar"><div class="row2"><button class="btn" data-act="to-words" id="pvChange">Change it</button><button class="btn primary" data-act="to-how" id="pvNext">Next: send</button></div></div>';
+  }
+  function howHtml() {
+    var nph = counts().photos;
+    return head(["to-preview", "Back"], "How to send", 4) + '<p class="sub">Each send gets its own link. You can send other parts later.</p><div class="choice">' +
+      '<button class="qchoice pri" data-act="how-link" id="howLink"><b>Text a link</b><span>Messages opens with your words and the link ready. Works on every phone.</span></button>' +
+      '<button class="qchoice' + (nph ? "" : " dis") + '" data-act="how-photos" id="howPhotos"' + (nph ? "" : ' aria-disabled="true"') + '><b>Text with the photos<span class="flag">TEST FIRST</span></b><span>' +
+      (nph ? "The " + plural(nph, "photo") + " go straight into the text through your phone's share button. Not tried on your iPhone yet: if it doesn't work, the link is the way." : "No photos picked, so this one is off.") + "</span></button>" +
+      '<button class="qchoice dis" data-act="how-email" id="howEmail" aria-disabled="true"><b>Email</b><span>To ' + esc(CUST.email) + ". Turns on once your business mailing address is on file (every email has to show it at the bottom). Texts work today.</span></button></div>";
+  }
+  function smsBody() { var t = String(word("top", TOP_DEF)).trim(); return (t || "Hi " + CUST.first + ", it's " + BIZ.owner + " with " + BIZ.name + ". Here's what I found on your " + CUST.car + ":"); }
+  function msgHtml() {
+    var photos = S.how === "photos", d = buildData(), ph = [];
+    if (photos) d.parts.forEach(function (p) { ph = ph.concat(p.photos); });
+    return head(["to-how", "Back"], photos ? "Text " + esc(CUST.first) + " the photos" : "Text " + esc(CUST.first), 0) +
+      '<p class="demo-note" id="realNote">In the real app, this ' + (photos ? "opens your phone's share button with the photos and this text, then you pick Messages." : "opens your Messages with this text ready to send.") + " Nothing was sent: it's a demo.</p>" +
+      '<div class="imsg"><div class="imsg-to">To: <b>' + esc(CUST.name) + "</b> " + esc(CUST.phone) + "</div>" +
+      (photos ? '<div class="ph">' + ph.map(function (p) { return '<div class="gph"><span class="pl">' + esc(p) + "</span></div>"; }).join("") + "</div>" : "") +
+      '<div class="bub" id="smsText">' + esc(smsBody()) + '\n<span class="blink">' + esc(linkFor(S.pend)) + "</span></div></div>" +
+      '<div class="ask"><p>Back in the app: did it go to ' + esc(CUST.first) + '?</p><div class="row2"><button class="btn" data-act="went-no" id="wentNo">Not yet</button><button class="btn primary" data-act="went-yes" id="wentYes">Yes, it went</button></div></div>';
+  }
+  function sentHtml() {
+    var s = S.sends[0];
+    return head(null, "Sent to " + esc(CUST.first), 0) + '<p class="sub">Today ' + esc(fmtTime(s.at)) + " · " + (s.how === "photos" ? "Text with photos" : "Text") + " · " + esc(s.summary) + "</p>" +
+      '<div class="okcard">✓ It’s in “Sent on this job”. You can turn the link off any time.</div>' +
+      '<button class="btn primary wide" data-act="s-open" data-i="0" id="seeDana">See what ' + esc(CUST.first) + " gets</button>" +
+      '<button class="btn wide" data-act="to-job" id="backJob">Back to the job</button>';
+  }
+  function sendHtml() {
+    return S.step === "words" ? wordsHtml() : S.step === "preview" ? previewHtml() : S.step === "how" ? howHtml() : S.step === "msg" ? msgHtml() : S.step === "sent" ? sentHtml() : pickHtml();
+  }
+
+  // ---------- 6: what the customer opens ----------
+  function custHtml() {
+    var s = S.sends[S.custIdx];
+    return '<div class="cp-bar"><span>On ' + esc(CUST.first) + '’s phone</span><button class="lnk" data-act="cust-back" id="custBack">‹ Back to the job</button></div>' +
+      '<div class="cp-url"><span>🔒 avrs….workers.dev/s/' + esc(s.tok) + "</span></div>" +
+      '<main class="cp" id="cpage">' + (s.off ? '<div class="cpx"><p class="offmsg" id="offMsg">This link isn’t on any more. Ask ' + esc(BIZ.owner) + " for a new one.</p></div>" : custBody(s.data)) + "</main>";
+  }
+
+  // ---------- render ----------
+  function renderSheet(keep) {
+    var L = $("sheet");
+    if (!S.sheet) { L.hidden = true; L.innerHTML = ""; document.body.classList.remove("lock"); return; }
+    var old = L.querySelector(".sheet"), top = keep && old ? old.scrollTop : 0;
+    L.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" id="sheetBox" data-step="' + (S.sheet === "send" ? S.step : "job") + '"><div class="grab"></div><button class="close" data-act="sheet-close">Close</button>' +
+      (S.sheet === "send" ? sendHtml() : jobHtml()) + "</div>";
+    L.hidden = false; document.body.classList.add("lock");
+    var sh = L.querySelector(".sheet"); sh.scrollTop = top;
+    // back from a send: open the job right at "Sent on this job"
+    if (S.toSent && S.sheet === "job") { var lb = $("sentLbl"); if (lb) sh.scrollTop += lb.getBoundingClientRect().top - sh.getBoundingClientRect().top - 12; }
+    S.toSent = false;
+  }
+  function renderCust() {
+    var C = $("cust");
+    if (S.custIdx == null) { C.hidden = true; C.innerHTML = ""; return; }
+    C.innerHTML = custHtml(); C.hidden = false; C.scrollTop = 0;
+  }
+  function render() { $("home").innerHTML = homeHtml(); $("navrow").innerHTML = navHtml(); renderSheet(); renderCust(); }
+
+  var tt = null;
+  function toast(msg) { var T = $("toast"); T.textContent = msg; T.hidden = false; clearTimeout(tt); tt = setTimeout(function () { T.hidden = true; }, 2600); }
+  function go(step) { S.sheet = "send"; S.step = step; S.arm = null; renderSheet(); }
+
+  // ---------- taps ----------
+  function act(a, el) {
+    var id = el.getAttribute("data-id"), i = el.getAttribute("data-i"), P = S.pick;
+    if (a !== "s-off") S.arm = null;
+    switch (a) {
+      case "restart": fresh(); render(); window.scrollTo(0, 0); toast("Started over."); return;
+      case "nope": toast("Not part of this demo. Try Send to customer."); return;
+      case "pdf": toast("On " + CUST.first + "’s phone this saves the page as a PDF."); return;
+      case "open-job": S.sheet = "job"; renderSheet(); return;
+      case "sheet-close": if (S.sheet === "send") { S.sheet = "job"; renderSheet(); } else { S.sheet = null; renderSheet(); } return;
+      case "to-job": S.sheet = "job"; if (S.step === "sent") { S.step = "pick"; S.toSent = true; } renderSheet(); return;
+      case "send-open": go("pick"); return;
+      case "send-whole": P.whole = true; go("pick"); toast("The whole report is ticked. Add anything else you want."); return;
+      case "tg-note":
+        if (P.notes[id]) { delete P.notes[id]; NOTES.filter(function (n) { return n.id === id; })[0].photos.forEach(function (p, k) { delete P.photos[id + ":" + k]; }); }
+        else { P.notes[id] = true; NOTES.filter(function (n) { return n.id === id; })[0].photos.forEach(function (p, k) { P.photos[id + ":" + k] = true; }); }
+        renderSheet(true); return;
+      case "tg-photo":
+        var k = id + ":" + i;
+        if (P.photos[k]) delete P.photos[k]; else { P.photos[k] = true; P.notes[id] = true; }
+        renderSheet(true); return;
+      case "tg-item": if (P.items[id]) delete P.items[id]; else P.items[id] = true; renderSheet(true); return;
+      case "tg-whole": P.whole = !P.whole; renderSheet(true); return;
+      case "sel-all":
+        NOTES.forEach(function (n) { P.notes[n.id] = true; n.photos.forEach(function (p, k2) { P.photos[n.id + ":" + k2] = true; }); });
+        ITEMS.forEach(function (x) { P.items[x.id] = true; }); P.whole = true; renderSheet(true); return;
+      case "sel-none": S.pick = emptyPick(); renderSheet(true); return;
+      case "to-pick": go("pick"); return;
+      case "to-words": if (anyPicked()) go("words"); return;
+      case "to-preview": go("preview"); return;
+      case "to-how": go("how"); return;
+      case "how-link": S.how = "link"; S.pend = tok(); go("msg"); return;
+      case "how-photos": if (!counts().photos) { toast("Pick a photo first to use this one."); return; } S.how = "photos"; S.pend = tok(); go("msg"); return;
+      case "how-email": toast("Email turns on once your mailing address is on file. Texts work today."); return;
+      case "went-yes": case "went-no":
+        S.sends.unshift({ tok: S.pend, at: new Date(), how: S.how, sent: a === "went-yes", off: false, data: buildData(), summary: cap(countTxt(counts())) });
+        S.pick = emptyPick(); S.words = {}; S.pend = null;
+        if (a === "went-yes") { go("sent"); }
+        else { S.step = "pick"; S.sheet = "job"; S.toSent = true; renderSheet(); toast("Kept as not sent yet. It’s in Sent on this job."); }
+        return;
+      case "s-open": S.custIdx = +i; renderCust(); return;
+      case "s-off":
+        if (S.arm !== "off-" + i) { S.arm = "off-" + i; renderSheet(true); return; }
+        S.arm = null; S.sends[+i].off = true; renderSheet(true); toast("Turned off. That link shows “isn’t on any more” now."); return;
+      case "cust-back": S.custIdx = null; renderCust(); S.sheet = "job"; if (S.step === "sent") S.step = "pick"; S.toSent = true; renderSheet(); return;
+    }
+  }
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest ? e.target.closest("[data-act]") : null;
+    if (el) { e.preventDefault(); act(el.getAttribute("data-act"), el); return; }
+    if (e.target === $("sheet")) act("sheet-close", e.target);
+  });
+  document.addEventListener("input", function (e) { var w = e.target.getAttribute && e.target.getAttribute("data-w"); if (w) S.words[w] = e.target.value; });
+
+  // the banner's height (it can wrap on a small phone) sets where the app starts
+  function fitBanner() { document.documentElement.style.setProperty("--bh", $("demo").offsetHeight + "px"); }
+  window.addEventListener("resize", fitBanner);
+  fresh(); fitBanner(); render();
+})();
+</script>
+</body>
+</html>
