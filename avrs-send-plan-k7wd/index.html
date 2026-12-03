@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Send to customer: the plan (rough copy)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#09090B;--ink-soft:#3A3A40;--ink-mut:#63636B;
+  --blue:#0070F3;--blue-d:#0050C8;--blue-t:#E8F1FE;
+  --paper:#f5f0e8;--paper-2:#EDE6DA;--line:#E3DCD0;--white:#fff;--amber:#F5A623;
+  --sans:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  /* Anthony's app */
+  --a-bg:#F3F5F9;--a-panel:#fff;--a-ink:#0B1220;--a-dim:#5A6273;--a-line:rgba(11,18,32,.12);--a-brand:#253993;--a-tint:#EDF0F9;
+  --g:#1f8a4c;--gb:#e7f6ed;--y:#a8660b;--yb:#fdf3e1;--r:#c0362c;--rb:#fdecea;
+  --sys:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.55;overflow-x:hidden}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+header.top{background:var(--ink);color:#fff;padding:14px 0}
+header.top .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mark{font-weight:700;font-size:17px;letter-spacing:-.01em}
+.mark i{font-style:normal;color:var(--blue)}
+.tag{font-size:12px;font-weight:600;background:#1c1c22;color:#cfd3dc;border-radius:999px;padding:3px 10px}
+section{padding:28px 0 8px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue-d)}
+h1{font-size:clamp(26px,6vw,38px);letter-spacing:-.02em;line-height:1.1;margin:6px 0 14px}
+h2{font-size:clamp(21px,4.6vw,27px);letter-spacing:-.02em;line-height:1.15;margin:4px 0 12px}
+h3{font-size:17px;letter-spacing:-.01em;margin:0 0 4px}
+p{margin:0 0 10px}
+.intro{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.intro p{margin:0 0 8px}.intro p:last-child{margin:0}
+.intro b{color:var(--ink)}
+.quote{border-left:3px solid var(--blue);padding-left:10px;color:var(--ink-soft);font-style:italic}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;background:var(--paper-2);border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
+a{color:var(--blue-d)}
+.note{font-size:14px;color:var(--ink-mut)}
+
+/* ---------- the 7 mock screens ---------- */
+.screens{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:26px 20px;margin-top:14px}
+.scr{display:flex;flex-direction:column;align-items:center}
+.scr .cap{width:100%;max-width:310px;margin-top:10px}
+.scr .cap b{display:block;font-size:15px}
+.scr .cap span{display:block;font-size:14px;color:var(--ink-mut);line-height:1.45}
+.scr .cap span.num{display:inline-grid;color:var(--blue-d);font-size:13px;line-height:1}
+.num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--blue-t);color:var(--blue-d);font-size:13px;font-weight:700;margin-right:6px;vertical-align:1px}
+.phone{width:310px;max-width:100%;border:7px solid #18181c;border-radius:30px;background:var(--a-bg);overflow:hidden;font-family:var(--sys);color:var(--a-ink);font-size:13.5px;line-height:1.4;box-shadow:0 10px 30px rgba(9,9,11,.10)}
+.phone *{font-family:var(--sys)}
+.notch{height:16px;background:var(--a-panel);display:flex;justify-content:center}
+.notch i{width:70px;height:10px;border-radius:0 0 8px 8px;background:#18181c}
+.ap-top{background:var(--a-panel);border-bottom:1px solid var(--a-line);display:flex;align-items:center;gap:8px;padding:6px 10px 8px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--a-brand);color:#fff;font-weight:700;font-size:12px;display:grid;place-items:center;flex:none}
+.ap-top b{display:block;font-size:14px}.ap-top small{display:block;font-size:11.5px;color:var(--a-dim);font-weight:600}
+.body{padding:10px 10px 14px}
+.sh{background:var(--a-panel);border-bottom:1px solid var(--a-line);padding:8px 10px;display:flex;align-items:center;gap:8px}
+.sh .bk{color:var(--a-brand);font-weight:600;font-size:13px}
+.sh b{font-size:15px}
+.stepdots{margin-left:auto;display:flex;gap:4px}.stepdots i{width:7px;height:7px;border-radius:50%;background:#cfd4e2}.stepdots i.on{background:var(--a-brand)}
+.jt{font-size:16px;font-weight:700;margin:2px 2px 0}.js{font-size:12px;color:var(--a-dim);margin:0 2px 8px}
+.card{background:var(--a-panel);border:1px solid var(--a-line);border-radius:12px;padding:9px 10px;margin-bottom:8px}
+.lbl{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--a-dim);margin:10px 2px 4px}
+.person{display:flex;gap:8px;align-items:center}
+.in{width:30px;height:30px;border-radius:50%;background:var(--a-tint);color:var(--a-brand);font-weight:700;font-size:11px;display:grid;place-items:center;flex:none}
+.person b{display:block;font-size:13.5px}.person small{font-size:11.5px;color:var(--a-dim)}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:36px;border-radius:10px;border:1px solid var(--a-line);background:var(--a-panel);font-weight:600;font-size:13px;color:var(--a-ink);margin-top:6px;text-align:center;padding:6px 8px}
+.btn.pri{background:var(--a-brand);border-color:var(--a-brand);color:#fff}
+.btn.big{min-height:44px;font-size:14.5px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mini{font-size:11.5px;color:var(--a-dim)}
+.ph{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pbox{width:78px;height:58px;border-radius:7px;background:repeating-linear-gradient(135deg,#d9dce3 0 8px,#cdd1da 8px 16px);display:flex;align-items:flex-end;padding:3px;position:relative;flex:none}
+.pbox span{font-size:9.5px;font-weight:700;color:#3f4552;background:rgba(255,255,255,.85);border-radius:4px;padding:1px 4px;line-height:1.2}
+.pbox.wide{width:100%;height:110px}
+.pbox .tk{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:6px;border:2px solid #fff;background:rgba(11,18,32,.25)}
+.pbox .tk.on{background:var(--a-brand)}
+.pbox .tk.on::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.new{outline:2.5px dashed var(--blue);outline-offset:3px;border-radius:12px}
+.flag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;background:var(--blue);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.flag.amb{background:var(--amber);color:#2a1a00}
+.moved{border:1.5px dashed #b6bccb;border-radius:12px;padding:6px;margin-top:8px}
+.moved .mini{text-align:center;margin-bottom:2px}
+/* picker */
+.selrow{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 6px;font-size:12px;color:var(--a-dim)}
+.selrow b{color:var(--a-brand);font-size:12.5px}
+.pick{display:flex;gap:8px;align-items:flex-start;background:var(--a-panel);border:1px solid var(--a-line);border-radius:10px;padding:8px;margin-bottom:6px}
+.pick.on{border-color:var(--a-brand);background:#f7f8fd}
+.cb{width:20px;height:20px;border-radius:6px;border:2px solid #9aa1b1;flex:none;margin-top:1px;position:relative;background:#fff}
+.cb.on{background:var(--a-brand);border-color:var(--a-brand)}
+.cb.on::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.pick .t{min-width:0;flex:1}.pick .t b{display:block;font-size:13px}.pick .t span{display:block;font-size:12px;color:var(--a-dim)}
+.grp{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;margin:9px 2px 4px;display:flex;align-items:center;gap:6px}
+.grp i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.grp.r{color:var(--r)}.grp.r i{background:var(--r)}.grp.y{color:var(--y)}.grp.y i{background:var(--y)}.grp.g{color:var(--g)}.grp.g i{background:var(--g)}
+.lock{font-size:11.5px;color:var(--a-dim);background:var(--a-tint);border-radius:8px;padding:6px 8px;margin:8px 0 0}
+.bar{position:relative;background:var(--a-panel);border-top:1px solid var(--a-line);padding:8px 10px 10px}
+.bar .mini{text-align:center}
+/* words */
+.fl{font-size:11.5px;font-weight:700;color:var(--a-ink);margin:6px 2px 3px;display:block}
+.ta{background:#fff;border:1.5px solid #b9c0d0;border-radius:9px;padding:7px 8px;font-size:12.5px;min-height:36px}
+.ta.focus{border-color:var(--a-brand)}
+.his{font-size:11.5px;color:var(--a-dim);background:#f1f2f5;border-radius:8px;padding:5px 8px;margin-top:4px}
+/* customer page look (preview + screen 6) */
+.cust{background:#f3f5f9;border-radius:10px;padding:8px}
+.cust .hd{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid #e3e7ee;border-radius:10px;padding:8px}
+.logo{width:36px;height:36px;border-radius:8px;background:repeating-linear-gradient(135deg,#d9dce3 0 6px,#cdd1da 6px 12px);flex:none}
+.cust .hd b{display:block;font-size:13.5px}.cust .hd small{display:block;font-size:11px;color:#5b6575}
+.cust .msg{background:#fff;border:1px solid #e3e7ee;border-radius:10px;padding:8px;margin-top:7px;font-size:12.5px}
+.it{display:flex;gap:8px;background:#fff;border:1px solid #e3e7ee;border-radius:10px;padding:8px;margin-top:7px}
+.it .dot{width:11px;height:11px;border-radius:50%;flex:none;margin-top:3px}
+.it.r .dot{background:var(--r)}.it.n .dot{background:var(--a-brand)}
+.it b{display:block;font-size:12.5px}.it small{display:block;font-size:11px;color:#5b6575}.it p{font-size:12px;margin:3px 0 0}
+.it .t{min-width:0;flex:1}
+.foot{background:#fff;border:1px solid #e3e7ee;border-radius:10px;padding:8px;margin-top:7px;text-align:center;font-size:12px}
+.numbox{display:inline-block;width:110px;height:12px;border-radius:4px;background:#d9dce3;vertical-align:-1px}
+.url{background:#e9ebf0;border-radius:8px;font-size:11px;color:#5b6575;padding:4px 8px;margin:6px 10px 0;text-align:center}
+/* how to send */
+.how{display:block;background:var(--a-panel);border:1.5px solid var(--a-line);border-radius:12px;padding:9px 10px;margin-bottom:7px}
+.how.pri{border-color:var(--a-brand);background:#f7f8fd}
+.how b{display:block;font-size:13.5px}.how span{display:block;font-size:11.5px;color:var(--a-dim);margin-top:2px}
+.how span.flag{display:inline-block;color:#2a1a00;font-size:10px;margin-top:0}
+/* sent history */
+.sent{border-top:1px solid var(--a-line);padding:7px 0 0;margin-top:7px}
+.sline{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid #eef0f4}
+.sline:last-child{border-bottom:0}
+.sline b{display:block;font-size:12.5px}.sline small{display:block;font-size:11px;color:var(--a-dim)}
+.sline .acts{display:flex;gap:8px;flex:none;font-size:12px;font-weight:600;color:var(--a-brand)}
+.sline .acts .off{color:var(--r)}
+
+/* ---------- plan ---------- */
+ol.steps{list-style:none;counter-reset:s;margin:6px 0 0}
+ol.steps>li{counter-increment:s;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:28px;height:28px;border-radius:9px;background:var(--blue-t);color:var(--blue-d);font-weight:700;font-size:14px;display:grid;place-items:center}
+ol.steps>li.z{counter-increment:none}ol.steps>li.z::before{content:"0"}
+ol.steps li p{margin:2px 0 0;font-size:15px}
+ul.dots{margin:4px 0 0 18px;font-size:15px}
+ul.dots li{margin:3px 0}
+.dec{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.dec .def{display:inline-block;font-size:12px;font-weight:700;background:var(--blue-t);color:var(--blue-d);border-radius:999px;padding:2px 9px;margin:4px 0 2px}
+.dec p{font-size:15px;margin:4px 0 0}
+.bottom{background:var(--ink);color:#e9e9ee;border-radius:16px;padding:14px 16px;margin:18px 0 30px;font-size:15px}
+.bottom b{color:#fff}
+.plink{display:inline-block;margin-top:6px;font-weight:600}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><span class="mark">SANO <i>Systems</i></span><span class="tag">Internal · rough copy · Dec 2</span></div></header>
+
+<main class="wrap">
+
+<!-- A -->
+<section id="a">
+  <div class="eyebrow">AVRS field app · Send to customer</div>
+  <h1>Send to customer: the plan</h1>
+  <div class="intro">
+    <p class="quote"><b style="font-style:normal">He asked:</b> "Is there any way for me to email or text the inspection portion of a job to a customer? When I add notes and pictures, I'd like to be able to send it to them directly."</p>
+    <p><b>Wrong today:</b> the only send is inside the checklist, after he finishes the report. His Notes &amp; photos never reach the customer, and the button right under them, "Quote given in person", looked like the send button.</p>
+    <p><b>We build:</b> a "Send to customer" button on the job. He picks any note, photo, checklist item or the whole report, rewords it if he wants, sees exactly what they get, and sends it. Again later with other parts if he likes. His 🔒 notes never go.</p>
+  </div>
+</section>
+
+<!-- B -->
+<section id="b">
+  <div class="eyebrow">The rough look</div>
+  <h2>The 7 screens he taps through</h2>
+  <p class="note">Made-up customer and car. Grey boxes stand in for photos. Rough on purpose: the real screens use his app's look.</p>
+
+  <div class="screens">
+
+    <!-- 1 -->
+    <div class="scr">
+      <div class="phone">
+        <div class="notch"><i></i></div>
+        <div class="ap-top"><div class="av">AV</div><div><b>AVRS Automotive</b><small>Anthony</small></div></div>
+        <div class="body">
+          <div class="jt">Diagnostic · 1 hr</div><div class="js">Thu Dec 3, 10:00 – 11:00 AM · done</div>
+          <div class="card"><div class="person"><div class="in">DR</div><div><b>Dana Reyes</b><small>(555) 010-0142 · 2014 Honda Civic</small></div></div></div>
+          <div class="lbl">Inspection &amp; checklist</div>
+          <div class="card"><div class="mini">Report made today · 1 now · 2 soon · 18 good</div><div class="btn">Open the checklist</div></div>
+          <div class="lbl">Notes &amp; photos</div>
+          <div class="card"><b style="font-size:12.5px">Fuel pump weak, 38 psi. Needs replacing.</b><div class="ph"><div class="pbox"><span>old fuel pump</span></div><div class="pbox"><span>gauge reading</span></div></div><div class="btn">Add photos</div></div>
+          <div class="new"><div class="btn pri big">Send to customer<span class="flag">NEW</span></div></div>
+          <div class="row2" style="margin-top:4px"><div class="btn">Remind me</div><div class="btn">Customer card</div></div>
+          <div class="moved"><div class="mini">moved down here</div><div class="btn" style="margin-top:0">Quote given in person</div></div>
+        </div>
+      </div>
+      <div class="cap"><b><span class="num">1</span>The job</b><span>A big "Send to customer" right under Notes &amp; photos. "Quote given in person" moves down to the bottom, same words, so it can't be mistaken for it.</span></div>
+    </div>
+
+    <!-- 2 -->
+    <div class="scr">
+      <div class="phone">
+        <div class="notch"><i></i></div>
+        <div class="sh"><span class="bk">‹ Job</span><b>Send to Dana</b><span class="stepdots"><i class="on"></i><i></i><i></i><i></i></span></div>
+        <div class="body">
+          <div class="selrow"><span>Pick what Dana gets</span><span><b>Select all</b> · <b>None</b></span></div>
+          <div class="grp" style="color:var(--a-dim)">Notes &amp; photos</div>
+          <div class="pick on"><div class="cb on"></div><div class="t"><b>Fuel pump weak, 38 psi.</b><span>Tick each photo on its own</span><div class="ph"><div class="pbox"><span>old fuel pump</span><i class="tk on"></i></div><div class="pbox"><span>gauge reading</span><i class="tk"></i></div></div></div></div>
+          <div class="pick"><div class="cb"></div><div class="t"><b>Pump ordered, here Friday.</b><span>No photos</span></div></div>
+          <div class="grp r"><i></i>Now</div>
+          <div class="pick on"><div class="cb on"></div><div class="t"><b>Fuel pump pressure</b><span>38 psi · 1 photo</span></div></div>
+          <div class="grp y"><i></i>Soon</div>
+          <div class="pick"><div class="cb"></div><div class="t"><b>Front brake pads</b><span>4 mm</span></div></div>
+          <div class="pick"><div class="cb"></div><div class="t"><b>Serpentine belt</b><span>small cracks</span></div></div>
+          <div class="grp g"><i></i>Good · 18</div>
+          <div class="pick"><div class="cb"></div><div class="t"><b>Battery</b><span>12.6 V · and 17 more</span></div></div>
+          <div class="pick"><div class="cb"></div><div class="t"><b>The whole report</b><span>All 21 points, as a link</span></div></div>
+          <div class="lock">🔒 Your private notes are never in this list.</div>
+        </div>
+        <div class="bar"><div class="mini">1 note · 1 photo · 1 item</div><div class="btn pri big">Next</div></div>
+      </div>
+      <div class="cap"><b><span class="num">2</span>Pick what to send</b><span>Any note, any single photo, any checklist item (Now / Soon / Good) or the whole report. A lot or a little.</span></div>
+    </div>
+
+    <!-- 3 -->
+    <div class="scr">
+      <div class="phone">
+        <div class="notch"><i></i></div>
+        <div class="sh"><span class="bk">‹ Back</span><b>Your words</b><span class="stepdots"><i class="on"></i><i class="on"></i><i></i><i></i></span></div>
+        <div class="body">
+          <label class="fl">Line on top</label>
+          <div class="ta focus">Hi Dana, here's what I found on your Civic today.</div>
+          <div class="lbl">Fuel pump note</div>
+          <div class="card">
+            <div class="his">Your note (stays as is): Fuel pump weak, 38 psi. Needs replacing.</div>
+            <label class="fl">What Dana reads</label>
+            <div class="ta">Your fuel pump is weak. It's putting out 38 psi and should be closer to 60. It needs replacing soon.</div>
+          </div>
+          <div class="lbl">Fuel pump pressure · Now</div>
+          <div class="card">
+            <label class="fl">What Dana reads</label>
+            <div class="ta">This is why it stalls when the engine is warm.</div>
+          </div>
+        </div>
+        <div class="bar"><div class="btn pri big">See what Dana gets</div></div>
+      </div>
+      <div class="cap"><b><span class="num">3</span>Reword + a line on top</b><span>Filled in from his notes. He changes the words for the customer here; his own note stays as he wrote it.</span></div>
+    </div>
+
+    <!-- 4 -->
+    <div class="scr">
+      <div class="phone">
+        <div class="notch"><i></i></div>
+        <div class="sh"><span class="bk">‹ Back</span><b>Preview</b><span class="stepdots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></div>
+        <div class="body">
+          <div class="mini" style="margin:0 2px 6px">This is exactly what Dana gets:</div>
+          <div class="cust">
+            <div class="hd"><div class="logo"></div><div><b>AVRS Automotive</b><small>For Dana · 2014 Honda Civic · Dec 3</small></div></div>
+            <div class="msg">Hi Dana, here's what I found on your Civic today.</div>
+            <div class="it n"><div class="dot"></div><div class="t"><b>Fuel pump</b><p>Your fuel pump is weak. It's putting out 38 psi and should be closer to 60. It needs replacing soon.</p><div class="ph"><div class="pbox wide"><span>old fuel pump</span></div></div></div></div>
+            <div class="it r"><div class="dot"></div><div class="t"><b>Fuel pump pressure</b><small>38 psi · Needs attention now</small><p>This is why it stalls when the engine is warm.</p></div></div>
+          </div>
+        </div>
+        <div class="bar"><div class="row2"><div class="btn">Change it</div><div class="btn pri">Next: send</div></div></div>
+      </div>
+      <div class="cap"><b><span class="num">4</span>Preview</b><span>Top to bottom, the page Dana will open. Nothing has gone yet.</span></div>
+    </div>
+
+    <!-- 5 -->
+    <div class="scr">
+      <div class="phone">
+        <div class="notch"><i></i></div>
+        <div class="sh"><span class="bk">‹ Back</span><b>How to send</b><span class="stepdots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></div>
+        <div class="body">
+          <div class="how pri"><b>Text a link</b><span>Messages opens with the text and the link ready. Works on every phone.</span></div>
+          <div class="how"><b>Text with the photos<span class="flag amb">TEST FIRST</span></b><span>The photos go straight into the text through your phone's share button. If it doesn't work, the link is the fallback.</span></div>
+          <div class="how"><b>Email</b><span>To d••••@example.com. Shows only when there's an email on file.</span></div>
+          <div class="mini" style="margin:8px 2px 0">Each send gets its own link. You can send other parts later.</div>
+        </div>
+      </div>
+      <div class="cap"><b><span class="num">5</span>How to send</b><span>Text a link is the main way. Photos-in-the-text gets tried on a real iPhone first. Email only when the customer has one.</span></div>
+    </div>
+
+    <!-- 6 -->
+    <div class="scr">
+      <div class="phone">
+        <div class="notch"><i></i></div>
+        <div class="url">🔒 avrs….workers.dev/s/••••••</div>
+        <div class="body">
+          <div class="cust" style="padding:0;background:none">
+            <div class="hd"><div class="logo"></div><div><b>AVRS Automotive</b><small>For Dana · 2014 Honda Civic · Dec 3 · by Anthony</small></div></div>
+            <div class="msg">Hi Dana, here's what I found on your Civic today.</div>
+            <div class="it n"><div class="dot"></div><div class="t"><b>Fuel pump</b><p>Your fuel pump is weak. It's putting out 38 psi and should be closer to 60. It needs replacing soon.</p><div class="ph"><div class="pbox wide"><span>old fuel pump</span></div></div></div></div>
+            <div class="it r"><div class="dot"></div><div class="t"><b>Fuel pump pressure</b><small>38 psi · Needs attention now</small><p>This is why it stalls when the engine is warm.</p></div></div>
+            <div class="foot">Questions? Call or text Anthony<br><span class="numbox"></span></div>
+            <div class="btn pri" style="margin-top:8px">Save as PDF</div>
+          </div>
+        </div>
+      </div>
+      <div class="cap"><b><span class="num">6</span>What the customer opens</b><span>A clean page, no login, only the parts he picked. Same look as today's report.</span></div>
+    </div>
+
+    <!-- 7 -->
+    <div class="scr">
+      <div class="phone">
+        <div class="notch"><i></i></div>
+        <div class="ap-top"><div class="av">AV</div><div><b>AVRS Automotive</b><small>Anthony</small></div></div>
+        <div class="body">
+          <div class="jt">Diagnostic · 1 hr</div><div class="js">Thu Dec 3 · Dana Reyes</div>
+          <div class="lbl">Notes &amp; photos</div>
+          <div class="card"><div class="mini">2 notes · 2 photos</div></div>
+          <div class="lbl">Send to customer</div>
+          <div class="card">
+            <div class="btn pri big" style="margin-top:0">Send more to Dana</div>
+            <div class="sent">
+              <div class="mini" style="font-weight:700;color:var(--a-ink)">Sent on this job</div>
+              <div class="sline"><div><b>Today 4:12 PM · Text</b><small>1 note, 1 photo, 1 item</small></div><div class="acts"><span>Open</span><span class="off">Turn off</span></div></div>
+              <div class="sline"><div><b>Today 5:40 PM · Email</b><small>The whole report</small></div><div class="acts"><span>Open</span><span class="off">Turn off</span></div></div>
+            </div>
+          </div>
+          <div class="lock" style="margin-top:2px">🔒 Your private notes never go.</div>
+        </div>
+      </div>
+      <div class="cap"><b><span class="num">7</span>Sent history</b><span>Every send on its own line: when, how, what. Open shows what they got. Turn off stops that link.</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- C -->
+<section id="c">
+  <div class="eyebrow">For the laptop session</div>
+  <h2>The build plan, step by step</h2>
+  <p class="note">Built on the laptop in the field app's <code>src/</code>. Test copy first, live only after your go-live yes. The full version (lines, routes, limits) is in <a class="plink" href="plan.md">plan.md</a>.</p>
+  <ol class="steps">
+    <li class="z"><h3>Backups</h3><p><code>app.js</code>, <code>worker.mjs</code>, <code>app.css</code> each saved as <code>*.bak-&lt;date&gt;-send</code> before any change.</p></li>
+    <li><h3>Server: what each send saves</h3><p>In <code>src/worker.mjs</code>: one record per send (<code>send:&lt;tok&gt;</code>) with a frozen copy of exactly what he picked and the words he chose, how it went (text / photos / email), and when. A list per job for the Sent history. Built from a short whitelist, so the 🔒 notes can't get in even by mistake.</p></li>
+    <li><h3>The customer's page</h3><p>A new link <code>/s/&lt;tok&gt;</code> next to today's report link <code>/r/&lt;tok&gt;</code>: same look, only the picked parts, "Questions? Call or text Anthony", Save as PDF, hidden from Google. A turned-off link says "This link isn't on any more."</p></li>
+    <li><h3>The screens in the app</h3><p>In <code>src/app.js</code>: the Send button + Sent history on the job, "Quote given in person" moved down, and the four steps (pick, words, preview, how). Back never loses a tick or a word. Look in <code>src/app.css</code>: big tick boxes, photo ticks, Now/Soon/Good colors.</p></li>
+    <li><h3>How each send goes</h3>
+      <ul class="dots">
+        <li><b>Text a link:</b> Messages opens with the words and the link, like his other texts today. Then "Did it go to Dana?" like his quote texts.</li>
+        <li><b>Text with the photos:</b> the phone's share button with the photos attached. Shown only if the phone supports it; if it fails, it offers the link. Test first.</li>
+        <li><b>Email:</b> through the same sender his other emails use, with the one-line footer, and a button to the page. The test copy never mails anyone.</li>
+      </ul></li>
+    <li><h3>Prove it on the test copy</h3><p>browser-proof in Chrome at 390x844, 375x667 and 844x390 on avrs-stage, on a sample job: pick, reword, preview, send, open the page (only the picked parts; a 🔒 marker word appears nowhere), a second send makes a second link, Turn off works, email lands in the test outbox. Old report, notes and quote still work.</p></li>
+    <li><h3>Harold</h3><p>Cold read of the screens, the customer page and the code. Every P1 and P2 fixed, then the proof again.</p></li>
+    <li><h3>You try it</h3><p>On your iPhone, on the test copy: the whole flow once, plus "Text with the photos" from the home-screen app. If photos-in-the-text fails there, that choice stays hidden and the link is the way.</p></li>
+    <li><h3>Live, on your yes</h3><p>A note at the top of <code>HOLD-LIVE.md</code> (what's in it, proof, undo point), then <code>node build.mjs avrs --deploy --ok-live</code>. Live check is look-only: open the Send screen on a real job without sending. Then a short text for Anthony, sent by you.</p></li>
+  </ol>
+</section>
+
+<!-- D -->
+<section id="d">
+  <div class="eyebrow">Your call</div>
+  <h2>3 open decisions (our default picked)</h2>
+  <div class="dec"><h3>1. Email before his mailing address is set</h3><p>Every email carries the one-line footer with a postal address, and Anthony hasn't given one (it's why his follow-up emails are off).</p><span class="def">Default: Email shows once his address is on file. Text works from day one.</span></div>
+  <div class="dec"><h3>2. The old send inside the checklist</h3><p>Today the checklist has its own "Text it to" after the report is made.</p><span class="def">Default: it opens the new Send screen with the whole report ticked. One way to send.</span></div>
+  <div class="dec"><h3>3. How long a sent link works</h3><p>Today's report links never stop.</p><span class="def">Default: until he taps Turn off. (Other choice: stop by themselves after 90 days.)</span></div>
+</section>
+
+<!-- E -->
+<div class="bottom"><b>Needs the laptop:</b> the build, the test copy, Harold and going live. <b>Done now:</b> this plan and the rough look.</div>
+
+</main>
+</body>
+</html>
