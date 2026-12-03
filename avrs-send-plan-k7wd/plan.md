@@ -1,6 +1,6 @@
 # Send to customer: the plan (AVRS field app)
 
-Rough copy, 12/2. Nothing is built yet. This file is for the laptop chat that builds it.
+Rough copy, 12/2 (bug sweep added 12/2 evening, see "Bug sweep 12/2"). Nothing is built yet. This file is for the laptop chat that builds it.
 
 ## What Anthony asked, what's wrong, what we build
 
@@ -124,6 +124,59 @@ Work in `~/Documents/SANO/field-app` on the laptop only. Test copy first (avrs-s
 - Live check, look only: `/s/<made-up>` answers the "isn't valid" page; open the Send screen on a real job and stop
   before sending; `node ops/check-alive.mjs --live` green. Undo: `wrangler rollback <previous version>` in `.build/avrs`.
 - Then a short text for Anthony (Jasper sends it): where the button is, and that the in-person button moved.
+
+## Bug sweep 12/2 (Harold, cold read of the demo + this plan)
+
+Where this section and the steps above disagree, this section wins. Each line: what could go wrong → what the build
+must do → how the Step 5 proof checks it.
+
+1. **Select all can't be sent.** The caps (30 parts, 24 photos) are under one real job: the default checklist has 46
+   points, plus up to 20 notes, plus the whole report. → Size the caps to the biggest job (80 parts, 60 photos); the
+   count at the bottom of Pick warns before Next if a pick is over, never a refusal after preview.
+   Proof: Select all on a finished 46-point checklist with notes sends and opens.
+2. **When the link is made.** Making the `send:` record when the How screen opens (to fetch photos early) leaves live
+   links behind on every Back, and an edit after that could send old words. → The record and its `/s/` link are made
+   only on the final tap (Text a link / share / Email). Photos for the share button are fetched per job and photo
+   (`GET /api/job/<appt>/photo?u=<address>`, signed in, address must belong to that job), not per send. If a record
+   was made and he goes Back and changes anything, that link is voided and a new one made.
+   Proof: open How, go Back, change a word, send: no `/s/` link from the back-out, the page shows only the new word.
+3. **The whole report isn't frozen.** Saving only the report's token means a later "Update the report" or note edit
+   changes what the customer already got. → Copy the report's rows (name, Now/Soon/Good, reading, customer note,
+   photos) into the send record when it goes. Proof: send the whole report, edit a checklist note + update the report,
+   reopen `/s/`: unchanged.
+4. **Reworded item shown twice with different words.** Item ticked + whole report ticked: the full list kept the old
+   note. → In the full list, an item he also ticked uses his reworded line. Proof: tick an item + whole report, reword
+   it, the old words appear nowhere on the page. (Fixed in the demo.)
+5. **Turn off leaves the photos up.** The page would show photos straight from the booking system's photo host, and
+   those addresses keep working. → `/s/<tok>` serves its photos through `/s/<tok>/p/<n>` (`no-store`), so Turn off
+   stops them too. The button says "Turn off link"; photo and email lines add "Photos already sent stay with
+   {first}." The old `/r/` report link has no Turn off (unchanged). Proof: after Turn off, a photo address from that
+   page answers the "isn't on any more" page.
+6. **Wrong customer or job.** The server checks notes belong to the job, but not the customer or the checklist.
+   → The server takes the customer (id, first name, phone, email, car) from the appointment and item names, ratings,
+   readings and photos from `insp:<appt>`; only his words and which ids he ticked come from the phone. The share
+   screen says "You pick {first} in Messages" (the share button can't fill the recipient). Proof: a POST with a note
+   id from another job or another customer's id is refused / ignored; the page shows the job's own customer.
+   (Demo fixed: the photos screen no longer shows the number as if it were filled in.)
+7. **No mobile number, no email.** → No mobile on file: the text choices are hidden with "No mobile number on file".
+   No mobile and no usable email: the Send card says "Add a mobile number or email on the customer card" and sends
+   nothing. The Send card shows only when the job has a customer record (same rule as "Quote given in person").
+   Proof: a sample job with no phone.
+8. **Long notes cut.** Job notes hold up to 4,000 characters, the cap here was 600. → A note's words box takes up to
+   4,000 with a live counter; the server refuses with a plain message rather than cutting silently. Proof: a 4,000
+   character note arrives whole.
+9. **"Not yet" was a dead end.** A not-sent line had only Open and Turn off. → It also has "Text it now" (same link,
+   same words); Yes marks that line sent, no new line. Proof: Not yet, then Text it now, then Yes. (Fixed in the demo.)
+10. **One photo dragged its note's words along.** → A photo ticked on its own starts with an empty words box;
+    ticking the note itself brings its words back. Proof: tick one photo, the page shows only that photo. (Fixed in
+    the demo.)
+11. **An empty send could go.** All words cleared, no photo, no report: the page was just the header. → Next: send
+    waits with "Nothing left to send"; the server refuses a send with no parts; the Sent line counts what actually
+    went. Proof: clear every word, Next: send stays off. (Fixed in the demo.)
+12. **The 🔒 proof was too narrow.** → Put marker words in the checklist-wide 🔒 note (`priv`) and in an item that has
+    a 🔒 note but no customer note; run once with Select all and once through "Text it to" from both places it shows
+    (the job and the checklist's report-ready card); check the page, its view-source, the text body and the email
+    outbox; then delete the sample customer and job (the test copy uses the same booking account).
 
 ## Open decisions for Jasper (our default is picked)
 

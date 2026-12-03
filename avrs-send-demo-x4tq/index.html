@@ -114,7 +114,7 @@ textarea.in-f{min-height:76px;resize:vertical;line-height:1.4}
 .sline b{display:block;font-size:15px}
 .sline small{display:block;font-size:13.5px;color:var(--mut);margin-top:1px}
 .sline .pill{margin-top:5px}
-.sacts{display:flex;gap:14px;margin-top:2px}
+.sacts{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:2px}
 .sacts .lnk{padding:0 8px;min-width:52px}
 .sacts .lnk.off{color:var(--bad)}
 .sline.isoff b,.sline.isoff small{color:var(--dim)}
@@ -277,7 +277,7 @@ button.gph{width:80px;height:80px}
   // ---------- state (memory only: nothing saved, nothing sent) ----------
   var S;
   function emptyPick() { return { notes: {}, photos: {}, items: {}, whole: false }; }
-  function fresh() { S = { sheet: "job", step: "pick", pick: emptyPick(), words: {}, sends: [], arm: null, how: null, pend: null, custIdx: null }; }
+  function fresh() { S = { sheet: "job", step: "pick", pick: emptyPick(), words: {}, sends: [], arm: null, how: null, pend: null, custIdx: null, resend: null }; }
 
   function word(k, def) { return S.words[k] != null ? S.words[k] : def; }
   function pickedNotes() { return NOTES.filter(function (n) { return S.pick.notes[n.id]; }); }
@@ -310,8 +310,19 @@ button.gph{width:80px;height:80px}
     pickedItems().forEach(function (it) {
       parts.push({ kind: "item", name: it.name, r: it.r, meas: it.meas, words: String(word("i:" + it.id, it.note)).trim(), photos: it.photos.slice() });
     });
-    return { top: String(word("top", TOP_DEF)).trim(), parts: parts, whole: S.pick.whole };
+    // the whole report is frozen too (its rows copied in, not a pointer); an item he also ticked and reworded uses his new words
+    var whole = !S.pick.whole ? null : ITEMS.slice().sort(function (a, b) { return RANK[a.r] - RANK[b.r]; }).map(function (x) {
+      return { name: x.name, r: x.r, meas: x.meas, note: S.pick.items[x.id] ? String(word("i:" + x.id, x.note)).trim() : x.note };
+    });
+    return { top: String(word("top", TOP_DEF)).trim(), parts: parts, whole: whole };
   }
+  // what actually goes (a picked note left with no words and no photo drops out), counted from the frozen copy
+  function dataCount(d) {
+    var c = { notes: 0, photos: 0, items: 0, whole: !!d.whole };
+    d.parts.forEach(function (p) { if (p.kind === "note") c.notes++; else c.items++; c.photos += p.photos.length; });
+    return c;
+  }
+  function hasParts(d) { return !!(d.parts.length || d.whole); }
 
   // ---------- the customer's page (same builder for the preview and the page) ----------
   function wph(label) { return '<div class="wph"><span>' + esc(label) + "</span></div>"; }
@@ -323,11 +334,11 @@ button.gph{width:80px;height:80px}
       else out += '<div class="item ' + p.r + '"><div class="dot"></div><div class="t"><b>' + esc(p.name) + "</b><small>" + esc([p.meas, RLONG[p.r]].filter(Boolean).join(" · ")) + "</small>" + (p.words ? "<p>" + esc(p.words) + "</p>" : "") + p.photos.map(wph).join("") + "</div></div>";
     });
     if (d.whole) {
-      var n = { r: 0, y: 0, g: 0 }; ITEMS.forEach(function (x) { n[x.r]++; });
-      var rows = ITEMS.slice().sort(function (a, b) { return RANK[a.r] - RANK[b.r]; }).map(function (x) {
+      var n = { r: 0, y: 0, g: 0 }; d.whole.forEach(function (x) { n[x.r]++; });
+      var rows = d.whole.map(function (x) {
         return "<tr><td>" + esc(x.name) + (x.meas ? ' <span class="m">· ' + esc(x.meas) + "</span>" : "") + (x.note ? "<small>" + esc(x.note) + "</small>" : "") + '</td><td class="res ' + x.r + '"><i></i>' + RATE[x.r] + "</td></tr>";
       }).join("");
-      out += '<h2>Full inspection · ' + ITEMS.length + ' points</h2><div class="counts"><span class="r">' + n.r + ' now</span><span class="y">' + n.y + ' soon</span><span class="g">' + n.g + ' good</span></div><div class="rsheet"><table>' + rows + "</table></div>";
+      out += '<h2>Full inspection · ' + d.whole.length + ' points</h2><div class="counts"><span class="r">' + n.r + ' now</span><span class="y">' + n.y + ' soon</span><span class="g">' + n.g + ' good</span></div><div class="rsheet"><table>' + rows + "</table></div>";
     }
     out += '<div class="foot">Questions? Call or text ' + esc(BIZ.owner) + "<span>(his number shows here)</span></div>";
     out += '<button type="button" class="pdf" data-act="pdf">Save as PDF</button></div>';
@@ -355,6 +366,7 @@ button.gph{width:80px;height:80px}
     return '<div class="sline' + (s.off ? " isoff" : "") + '" data-sent="' + i + '"><b>Today ' + esc(fmtTime(s.at)) + " · " + how + "</b><small>" + esc(s.summary) + "</small>" +
       (s.off ? '<span class="pill grey">Turned off</span>' : !s.sent ? '<span class="pill wait">Not sent yet</span>' : "") +
       '<div class="sacts"><button class="lnk" data-act="s-open" data-i="' + i + '">Open</button>' +
+      (!s.off && !s.sent ? '<button class="lnk" data-act="s-text" data-i="' + i + '">Text it now</button>' : "") +
       (s.off ? "" : '<button class="lnk off" data-act="s-off" data-i="' + i + '">' + (S.arm === "off-" + i ? "Tap again to turn off" : "Turn off") + "</button>") + "</div></div>";
   }
   function jobHtml() {
@@ -411,7 +423,7 @@ button.gph{width:80px;height:80px}
     pickedNotes().forEach(function (n) {
       var ph = pickedPhotos(n);
       out += '<div class="lbl">Note' + (ph.length ? " · " + plural(ph.length, "photo") : "") + '</div><div class="card"><p class="qprev"><b>Your note (stays as is):</b> ' + esc(n.text) + "</p>" +
-        '<label class="fl" for="w-' + n.id + '">What ' + esc(CUST.first) + ' reads</label><textarea id="w-' + n.id + '" class="in-f" data-w="n:' + n.id + '" maxlength="600" rows="3">' + esc(word("n:" + n.id, n.text)) + "</textarea>" +
+        '<label class="fl" for="w-' + n.id + '">What ' + esc(CUST.first) + ' reads</label><textarea id="w-' + n.id + '" class="in-f" data-w="n:' + n.id + '" maxlength="600" rows="3" placeholder="Add words for ' + esc(CUST.first) + ' (optional)">' + esc(word("n:" + n.id, n.text)) + "</textarea>" +
         (ph.length ? '<div class="ph">' + ph.map(function (p) { return '<div class="gph"><span class="pl">' + esc(p) + "</span></div>"; }).join("") + "</div>" : "") + "</div>";
     });
     pickedItems().forEach(function (it) {
@@ -419,33 +431,36 @@ button.gph{width:80px;height:80px}
         '<label class="fl" for="w-' + it.id + '">What ' + esc(CUST.first) + ' reads</label><textarea id="w-' + it.id + '" class="in-f" data-w="i:' + it.id + '" maxlength="600" rows="2" placeholder="Add a line for ' + esc(CUST.first) + ' (optional)">' + esc(word("i:" + it.id, it.note)) + "</textarea>" +
         (it.photos.length ? '<div class="ph">' + it.photos.map(function (p) { return '<div class="gph"><span class="pl">' + esc(p) + "</span></div>"; }).join("") + "</div>" : "") + "</div>";
     });
-    if (S.pick.whole) out += '<div class="lbl">The whole report</div><div class="card"><p class="note" style="margin:0">All ' + ITEMS.length + " points go as they are, with your checklist notes for the customer.</p></div>";
+    if (S.pick.whole) out += '<div class="lbl">The whole report</div><div class="card"><p class="note" style="margin:0">All ' + ITEMS.length + " points go with your checklist notes for the customer. An item you ticked above shows your words for it in the full list too.</p></div>";
     out += '<div class="savebar"><button class="btn primary wide" data-act="to-preview" id="wNext">Next: preview</button></div>';
     return out;
   }
   function previewHtml() {
+    var d = buildData(), ok = hasParts(d);
     return head(["to-words", "Back"], "Preview", 3) + '<p class="sub">This is exactly what ' + esc(CUST.first) + " gets. Nothing has gone yet.</p>" +
-      '<div class="pv" id="pv">' + custBody(buildData()) + "</div>" +
-      '<div class="savebar"><div class="row2"><button class="btn" data-act="to-words" id="pvChange">Change it</button><button class="btn primary" data-act="to-how" id="pvNext">Next: send</button></div></div>';
+      (ok ? "" : '<p class="demo-note" id="pvEmpty">Nothing left to send: the parts you picked have no words and no photo. Tap Change it to add words, or go back and pick a photo.</p>') +
+      '<div class="pv" id="pv">' + custBody(d) + "</div>" +
+      '<div class="savebar"><div class="row2"><button class="btn" data-act="to-words" id="pvChange">Change it</button><button class="btn primary" data-act="to-how" id="pvNext"' + (ok ? "" : " disabled") + ">Next: send</button></div></div>";
   }
   function howHtml() {
-    var nph = counts().photos;
+    var nph = dataCount(buildData()).photos;
     return head(["to-preview", "Back"], "How to send", 4) + '<p class="sub">Each send gets its own link. You can send other parts later.</p><div class="choice">' +
       '<button class="qchoice pri" data-act="how-link" id="howLink"><b>Text a link</b><span>Messages opens with your words and the link ready. Works on every phone.</span></button>' +
       '<button class="qchoice' + (nph ? "" : " dis") + '" data-act="how-photos" id="howPhotos"' + (nph ? "" : ' aria-disabled="true"') + '><b>Text with the photos<span class="flag">TEST FIRST</span></b><span>' +
       (nph ? "The " + plural(nph, "photo") + " go straight into the text through your phone's share button. Not tried on your iPhone yet: if it doesn't work, the link is the way." : "No photos picked, so this one is off.") + "</span></button>" +
       '<button class="qchoice dis" data-act="how-email" id="howEmail" aria-disabled="true"><b>Email</b><span>To ' + esc(CUST.email) + ". Turns on once your business mailing address is on file (every email has to show it at the bottom). Texts work today.</span></button></div>";
   }
-  function smsBody() { var t = String(word("top", TOP_DEF)).trim(); return (t || "Hi " + CUST.first + ", it's " + BIZ.owner + " with " + BIZ.name + ". Here's what I found on your " + CUST.car + ":"); }
+  function smsBody(d) { return d.top || "Hi " + CUST.first + ", it's " + BIZ.owner + " with " + BIZ.name + ". Here's what I found on your " + CUST.car + ":"; }
   function msgHtml() {
-    var photos = S.how === "photos", d = buildData(), ph = [];
+    // a new send texts what he just picked; "Text it now" on a not-sent line texts that saved send, same link
+    var re = S.resend != null ? S.sends[S.resend] : null, photos = (re ? re.how : S.how) === "photos", d = re ? re.data : buildData(), ph = [];
     if (photos) d.parts.forEach(function (p) { ph = ph.concat(p.photos); });
-    return head(["to-how", "Back"], photos ? "Text " + esc(CUST.first) + " the photos" : "Text " + esc(CUST.first), 0) +
-      '<p class="demo-note" id="realNote">In the real app, this ' + (photos ? "opens your phone's share button with the photos and this text, then you pick Messages." : "opens your Messages with this text ready to send.") + " Nothing was sent: it's a demo.</p>" +
-      '<div class="imsg"><div class="imsg-to">To: <b>' + esc(CUST.name) + "</b> " + esc(CUST.phone) + "</div>" +
+    return head(re ? ["to-job", "Job"] : ["to-how", "Back"], photos ? "Text " + esc(CUST.first) + " the photos" : "Text " + esc(CUST.first), 0) +
+      '<p class="demo-note" id="realNote">In the real web app, this ' + (photos ? "opens your phone's share button with the photos and this text, then you pick Messages and " + esc(CUST.first) + "." : "opens your Messages with this text ready to send.") + " Nothing was sent: it's a demo.</p>" +
+      '<div class="imsg"><div class="imsg-to">To: ' + (photos ? "<b>you pick " + esc(CUST.first) + " in Messages</b>" : "<b>" + esc(CUST.name) + "</b> " + esc(CUST.phone)) + "</div>" +
       (photos ? '<div class="ph">' + ph.map(function (p) { return '<div class="gph"><span class="pl">' + esc(p) + "</span></div>"; }).join("") + "</div>" : "") +
-      '<div class="bub" id="smsText">' + esc(smsBody()) + '\n<span class="blink">' + esc(linkFor(S.pend)) + "</span></div></div>" +
-      '<div class="ask"><p>Back in the app: did it go to ' + esc(CUST.first) + '?</p><div class="row2"><button class="btn" data-act="went-no" id="wentNo">Not yet</button><button class="btn primary" data-act="went-yes" id="wentYes">Yes, it went</button></div></div>';
+      '<div class="bub" id="smsText">' + esc(smsBody(d)) + '\n<span class="blink">' + esc(linkFor(re ? re.tok : S.pend)) + "</span></div></div>" +
+      '<div class="ask"><p>Back in the web app: did it go to ' + esc(CUST.first) + '?</p><div class="row2"><button class="btn" data-act="went-no" id="wentNo">Not yet</button><button class="btn primary" data-act="went-yes" id="wentYes">Yes, it went</button></div></div>';
   }
   function sentHtml() {
     var s = S.sends[0];
@@ -488,7 +503,8 @@ button.gph{width:80px;height:80px}
 
   var tt = null;
   function toast(msg) { var T = $("toast"); T.textContent = msg; T.hidden = false; clearTimeout(tt); tt = setTimeout(function () { T.hidden = true; }, 2600); }
-  function go(step) { S.sheet = "send"; S.step = step; S.arm = null; renderSheet(); }
+  function go(step) { S.sheet = "send"; S.step = step; S.arm = null; if (step !== "msg") S.resend = null; renderSheet(); }
+  function unblank(id) { if (S.words["n:" + id] === "") delete S.words["n:" + id]; }   // ticking the note itself brings its words back
 
   // ---------- taps ----------
   function act(a, el) {
@@ -499,38 +515,52 @@ button.gph{width:80px;height:80px}
       case "nope": toast("Not part of this demo. Try Send to customer."); return;
       case "pdf": toast("On " + CUST.first + "’s phone this saves the page as a PDF."); return;
       case "open-job": S.sheet = "job"; renderSheet(); return;
-      case "sheet-close": if (S.sheet === "send") { S.sheet = "job"; renderSheet(); } else { S.sheet = null; renderSheet(); } return;
-      case "to-job": S.sheet = "job"; if (S.step === "sent") { S.step = "pick"; S.toSent = true; } renderSheet(); return;
+      case "sheet-close": S.resend = null; if (S.sheet === "send") { S.sheet = "job"; renderSheet(); } else { S.sheet = null; renderSheet(); } return;
+      case "to-job": S.sheet = "job"; if (S.step === "sent" || S.resend != null) { S.step = "pick"; S.toSent = true; } S.resend = null; renderSheet(); return;
       case "send-open": go("pick"); return;
       case "send-whole": P.whole = true; go("pick"); toast("The whole report is ticked. Add anything else you want."); return;
       case "tg-note":
         if (P.notes[id]) { delete P.notes[id]; NOTES.filter(function (n) { return n.id === id; })[0].photos.forEach(function (p, k) { delete P.photos[id + ":" + k]; }); }
-        else { P.notes[id] = true; NOTES.filter(function (n) { return n.id === id; })[0].photos.forEach(function (p, k) { P.photos[id + ":" + k] = true; }); }
+        else { P.notes[id] = true; unblank(id); NOTES.filter(function (n) { return n.id === id; })[0].photos.forEach(function (p, k) { P.photos[id + ":" + k] = true; }); }
         renderSheet(true); return;
       case "tg-photo":
         var k = id + ":" + i;
-        if (P.photos[k]) delete P.photos[k]; else { P.photos[k] = true; P.notes[id] = true; }
+        if (P.photos[k]) delete P.photos[k];
+        else {
+          // a photo ticked on its own goes on its own: its note's words start empty (he can still add some)
+          if (!P.notes[id] && S.words["n:" + id] == null) S.words["n:" + id] = "";
+          P.photos[k] = true; P.notes[id] = true;
+        }
         renderSheet(true); return;
       case "tg-item": if (P.items[id]) delete P.items[id]; else P.items[id] = true; renderSheet(true); return;
       case "tg-whole": P.whole = !P.whole; renderSheet(true); return;
       case "sel-all":
-        NOTES.forEach(function (n) { P.notes[n.id] = true; n.photos.forEach(function (p, k2) { P.photos[n.id + ":" + k2] = true; }); });
+        NOTES.forEach(function (n) { P.notes[n.id] = true; unblank(n.id); n.photos.forEach(function (p, k2) { P.photos[n.id + ":" + k2] = true; }); });
         ITEMS.forEach(function (x) { P.items[x.id] = true; }); P.whole = true; renderSheet(true); return;
       case "sel-none": S.pick = emptyPick(); renderSheet(true); return;
       case "to-pick": go("pick"); return;
       case "to-words": if (anyPicked()) go("words"); return;
       case "to-preview": go("preview"); return;
-      case "to-how": go("how"); return;
+      case "to-how": if (hasParts(buildData())) go("how"); return;
       case "how-link": S.how = "link"; S.pend = tok(); go("msg"); return;
-      case "how-photos": if (!counts().photos) { toast("Pick a photo first to use this one."); return; } S.how = "photos"; S.pend = tok(); go("msg"); return;
+      case "how-photos": if (!dataCount(buildData()).photos) { toast("Pick a photo first to use this one."); return; } S.how = "photos"; S.pend = tok(); go("msg"); return;
       case "how-email": toast("Email turns on once your mailing address is on file. Texts work today."); return;
       case "went-yes": case "went-no":
-        S.sends.unshift({ tok: S.pend, at: new Date(), how: S.how, sent: a === "went-yes", off: false, data: buildData(), summary: cap(countTxt(counts())) });
+        if (S.resend != null) {          // "Text it now" on a saved send: same send, same link, no new line
+          var rs = S.sends[S.resend]; S.resend = null;
+          if (a === "went-yes") rs.sent = true;
+          S.sheet = "job"; S.step = "pick"; S.toSent = true; renderSheet();
+          toast(a === "went-yes" ? "Marked as sent." : "Still not sent yet.");
+          return;
+        }
+        var dd = buildData();
+        S.sends.unshift({ tok: S.pend, at: new Date(), how: S.how, sent: a === "went-yes", off: false, data: dd, summary: cap(countTxt(dataCount(dd))) });
         S.pick = emptyPick(); S.words = {}; S.pend = null;
         if (a === "went-yes") { go("sent"); }
         else { S.step = "pick"; S.sheet = "job"; S.toSent = true; renderSheet(); toast("Kept as not sent yet. It’s in Sent on this job."); }
         return;
       case "s-open": S.custIdx = +i; renderCust(); return;
+      case "s-text": if (!S.sends[+i] || S.sends[+i].off) return; S.resend = +i; go("msg"); return;
       case "s-off":
         if (S.arm !== "off-" + i) { S.arm = "off-" + i; renderSheet(true); return; }
         S.arm = null; S.sends[+i].off = true; renderSheet(true); toast("Turned off. That link shows “isn’t on any more” now."); return;
