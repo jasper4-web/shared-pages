@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Wallet loyalty cards: the plan to actually do it</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#09090B;--ink-soft:#3A3A40;--ink-mut:#63636B;--blue:#0070F3;--blue-d:#0050C8;--blue-t:#E8F1FE;
+--paper:#f5f0e8;--paper-2:#EDE6DA;--line:#E3DCD0;--white:#fff;--amber:#F5A623;
+--sans:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.55;overflow-wrap:break-word}
+.wrap{max-width:720px;margin:0 auto;padding:22px 18px 60px}
+header .kick{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mut);font-weight:600}
+h1{font-size:30px;line-height:1.15;margin:6px 0 4px;letter-spacing:-.01em}
+header p{margin:6px 0 0;color:var(--ink-soft)}
+header p a{color:var(--blue);font-weight:600;text-decoration:none}
+.route{background:var(--ink);color:#fff;border-radius:20px;padding:22px 20px;margin:22px 0 16px}
+.route .lab{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#9ec5ff;font-weight:600}
+.route .big{font-size:28px;font-weight:700;line-height:1.15;margin:6px 0 12px}
+.route .big span{color:#5aa2ff}
+.route p{margin:0 0 10px;color:#e9e9ee}
+.route p:last-child{margin-bottom:0}
+.route sup a{color:#9ec5ff}
+.card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+.card h2{font-size:19px;margin:0 0 10px}
+.first{counter-reset:f;list-style:none;margin:0;padding:0}
+.first li{counter-increment:f;position:relative;padding:0 0 12px 40px;margin:0 0 12px;border-bottom:1px solid var(--line)}
+.first li:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.first li::before{content:counter(f);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
+.first b{display:block}
+ul.tight{margin:0;padding-left:20px}
+ul.tight li{margin:0 0 8px}
+ul.tight li:last-child{margin-bottom:0}
+.note{font-size:14px;color:var(--ink-mut)}
+nav.jump{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 6px}
+nav.jump a{display:inline-block;padding:8px 12px;border-radius:999px;background:var(--white);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
+section.part{margin-top:34px;scroll-margin-top:12px}
+section.part>h2{font-size:23px;margin:0 0 4px;display:flex;gap:10px;align-items:baseline}
+section.part>h2 .l{color:var(--blue);font-weight:700}
+section.part>.sub{color:var(--ink-mut);margin:0 0 12px;font-size:15px}
+h3{font-size:17px;margin:18px 0 6px}
+p{margin:0 0 12px}
+blockquote{margin:10px 0 14px;padding:10px 14px;border-left:4px solid var(--blue);background:var(--blue-t);border-radius:0 10px 10px 0;font-size:15px;color:var(--ink-soft)}
+sup a{color:var(--blue);text-decoration:none;font-weight:600;font-size:12px}
+sup{line-height:0}
+.opt{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.opt.win{border:2px solid var(--blue)}
+.opt h3{margin:0 0 6px;font-size:18px}
+.opt .who{font-size:15px;color:var(--ink-soft);margin:0 0 6px}
+.opt ul{margin:6px 0 0;padding-left:20px;font-size:15px}
+.opt ul li{margin:0 0 6px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:4px;vertical-align:middle;white-space:nowrap}
+.pill.y{background:#E7F7EF;color:#0b7a45}.pill.n{background:#FDECEA;color:#a3241a}.pill.m{background:#FDF3E5;color:#8a5a12}.pill.b{background:var(--blue-t);color:var(--blue-d)}
+.ok{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--amber);color:var(--ink);margin-left:4px;vertical-align:middle;white-space:nowrap}
+.phase{margin:22px 0 8px;font-size:13px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--blue-d)}
+.phase span{color:var(--ink-mut);font-weight:600;letter-spacing:.02em;text-transform:none;font-size:14px}
+ol.check{list-style:none;margin:0;padding:0}
+ol.check li{position:relative;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:14px 14px 14px 54px;margin:0 0 10px}
+ol.check li .n{position:absolute;left:14px;top:14px;width:28px;height:28px;border-radius:8px;background:var(--ink);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+ol.check li b.t{display:block;font-size:17px;margin:0 0 4px}
+ol.check li p{margin:0 0 6px;font-size:15px;color:var(--ink-soft)}
+ol.check li p:last-child{margin-bottom:0}
+ol.check li ul{margin:4px 0 6px;padding-left:18px;font-size:15px;color:var(--ink-soft)}
+ol.check li ul li{position:static;background:none;border:0;border-radius:0;padding:0;margin:0 0 4px}
+.meta{font-size:14px;color:var(--ink-mut)}
+.meta b{color:var(--ink)}
+.pitch{background:var(--blue);color:#fff;border-radius:16px;padding:18px;margin:14px 0;font-size:19px;font-weight:600;line-height:1.35}
+.pitch small{display:block;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#cfe2ff;margin-bottom:6px}
+.costs{display:grid;gap:0;margin:0}
+.costs div{display:grid;grid-template-columns:1fr;padding:10px 0;border-bottom:1px solid var(--line)}
+.costs div:last-child{border-bottom:0}
+.costs dt{font-weight:700}
+.costs dd{margin:2px 0 0;font-size:15px;color:var(--ink-soft)}
+.time{list-style:none;margin:0;padding:0;border-left:3px solid var(--blue);padding-left:16px}
+.time li{margin:0 0 12px;position:relative}
+.time li::before{content:"";position:absolute;left:-23px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--blue);border:2px solid var(--paper)}
+.time b{display:block}
+.decide{counter-reset:d;list-style:none;margin:0;padding:0}
+.decide li{counter-increment:d;position:relative;padding:12px 12px 12px 50px;margin:0 0 10px;background:#FFF8EC;border:1px solid #F1D9B5;border-radius:14px;font-size:15px}
+.decide li::before{content:counter(d);position:absolute;left:12px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--amber);color:var(--ink);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.decide b{display:block;font-size:16px}
+.sources ol{padding-left:22px;font-size:14px;color:var(--ink-soft)}
+.sources li{margin:0 0 8px}
+.sources a{color:var(--blue);word-break:break-all}
+footer{margin-top:30px;font-size:13px;color:var(--ink-mut)}
+@media (min-width:640px){h1{font-size:38px}.route .big{font-size:34px}.costs div{grid-template-columns:200px 1fr;gap:12px}.costs dd{margin:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kick">SANO Systems · plan · December 8, 2026</div>
+  <h1>Wallet loyalty cards: the plan to actually do it</h1>
+  <p>How we offer the stamp card that lives in Apple Wallet and Google Wallet, inside Apple's and Google's rules. It builds on <a href="https://jasper4-web.github.io/shared-pages/wallet-cards-deep-dive/">this morning's deep dive</a>.</p>
+</header>
+
+<div class="route" id="route">
+  <div class="lab">The route</div>
+  <div class="big">Each shop owns its card. <span>We run it.</span></div>
+  <p>The shop opens its own Apple developer account. Its own card ID signs its cards, which is what Apple's rule asks for. We run it as the shop's "service provider", which Apple allows with a written agreement.<sup><a href="#s1">1</a>,<a href="#s2">2</a></sup></p>
+  <p>Every shop's cards run from one account of ours on PassKit, a rented service built for agencies, so there's nothing to build yet.<sup><a href="#s21">21</a></sup> Google is simpler: its terms let a service send cards for a business that authorized it.<sup><a href="#s10">10</a></sup></p>
+  <p><b>Later:</b> once 3 or more paying shops use it, we move to our own system. Each shop keeps the same Apple card ID.</p>
+</div>
+
+<div class="card" id="first3">
+  <h2>The first 3 steps</h2>
+  <ol class="first">
+    <li><b>You OK the route and pick one pilot shop.</b> Pick one where the same customers come back every few weeks: lashes, nails, brows, barbers, car washes. <span class="ok">Your OK</span></li>
+    <li><b>The shop signs a one-page card agreement and starts its Apple account.</b> An LLC or corporation needs a free D-U-N-S number first, which takes up to about a week and a half (5 business days to get the number, then up to 2 for Apple to see it). The Apple account costs $99 a year.<sup><a href="#s6">6</a>,<a href="#s5">5</a></sup></li>
+    <li><b>While Apple reviews the shop, we start the service's 45-day trial, design the card and test it</b> on a real iPhone and a real Android.<sup><a href="#s22">22</a></sup> <span class="ok">Your OK: spend after the trial</span></li>
+  </ol>
+</div>
+
+<div class="card">
+  <h2>What it costs to start</h2>
+  <dl class="costs">
+    <div><dt>Apple account</dt><dd>$99 a year, in the shop's name.<sup><a href="#s5">5</a></sup> Who pays it: <b>you decide.</b></dd></div>
+    <div><dt>D-U-N-S number</dt><dd>Free.<sup><a href="#s6">6</a></sup></dd></div>
+    <div><dt>The rented service</dt><dd>$0 for the 45-day trial. After that, $39.50 a month with 1 login, or $59.25 a month with 2 logins (ours and the front desk's). The first 250 cards are included; after that, 4.5¢ per card a month.<sup><a href="#s22">22</a></sup></dd></div>
+    <div><dt>Google Wallet</dt><dd>Google's docs list no fee.<sup><a href="#s14">14</a>,<a href="#s15">15</a></sup></dd></div>
+    <div><dt>Staff stamping app</dt><dd>Free. It comes with the service.<sup><a href="#s23">23</a></sup></dd></div>
+    <div><dt>Our time</dt><dd>About one working day per shop, spread over 2 to 3 weeks (our estimate).</dd></div>
+  </dl>
+</div>
+
+<nav class="jump" aria-label="Sections">
+  <a href="#ways">1 · The ways</a><a href="#rollout">2 · Rollout</a><a href="#timeline">Timeline</a><a href="#decisions">Your OKs</a><a href="#sources">Sources</a>
+</nav>
+
+<!-- PART 1 -->
+<section class="part" id="ways">
+  <h2><span class="l">1</span> The ways to do it inside the rules</h2>
+  <p class="sub">The question that decides it: whose Apple card ID signs the cards.</p>
+
+  <blockquote>Apple's rule, word for word: you may distribute your card ID "only so long as such distribution is under Your own trademark or brand", and you agree "not to share, provide or transfer Your Pass Type ID to any third party (except for a Service Provider …), nor use Your Pass Type ID to sign a third party's pass."<sup><a href="#s1">1</a></sup></blockquote>
+
+  <div class="opt" id="optA">
+    <h3>A. Rent a service that signs with its own card ID <span class="pill m">gray zone</span></h3>
+    <p class="who">Most ready-made stamp-card apps. The card shows the shop's name, but the service's Apple card ID signs it.</p>
+    <ul>
+      <li><b>Inside the rules?</b> Not cleanly. That's a card ID signing "a third party's pass". PassKit, a company that sells this, says "the entity that owns the certificate must be the same entity that issues and redeems the passes", and that "the best practice is to ensure each client has their own certificate".<sup><a href="#s18">18</a></sup> PassKit and PassSlot both say Apple requires each issuer to use its own card ID, and PassSlot offers its shared one "for evaluation and testing purposes only".<sup><a href="#s19">19</a>,<a href="#s27">27</a></sup></li>
+      <li><b>Good:</b> live the same day, from $25 a month.<sup><a href="#s28">28</a></sup></li>
+      <li><b>Bad:</b> Apple can pull a card ID "for any reason and at any time".<sup><a href="#s1">1</a></sup> If it pulls the service's, every shop on that service is hit at once.<sup><a href="#s8">8</a></sup></li>
+      <li>We couldn't confirm in their public help pages whether Loopy Loyalty or Boomerangme accept a shop's own card ID. Ask them before choosing them.<sup><a href="#s28">28</a>,<a href="#s29">29</a></sup></li>
+    </ul>
+  </div>
+
+  <div class="opt win" id="optB">
+    <h3>B. The shop owns its card ID, and we run it on a rented service <span class="pill y">inside the rules</span> <span class="pill b">wins now</span></h3>
+    <p class="who">The shop's Apple account makes the card ID and its certificate. We load them into our agency account on a service that accepts them.</p>
+    <ul>
+      <li><b>Apple allows the setup.</b> The developer may use a "Service Provider" that works "solely on Your behalf", with "a binding written agreement" at least as strict as Apple's. Whatever we do counts as done by the shop.<sup><a href="#s2">2</a></sup></li>
+      <li><b>Adding us to the shop's team is allowed.</b> Apple's agreement uses "adding them to Your team to perform development work for You" as its example of contractor work, which the shop answers for.<sup><a href="#s2">2</a></sup></li>
+      <li><b>Which role can make the card ID:</b> Apple's help page says "Required role: Account Holder or Admin". So the owner (Account Holder) adds our person as an <b>Admin</b>.<sup><a href="#s3">3</a></sup></li>
+      <li><b>The catch for one-person businesses:</b> a sole proprietor must enroll as an individual, under their own legal name,<sup><a href="#s5">5</a></sup> and only organization teams can add other people to the certificate area.<sup><a href="#s4">4</a></sup> So the owner does the 10-minute certificate step themselves, on a call with us. We never take their Apple password.</li>
+      <li><b>An LLC or corporation</b> needs a free D-U-N-S number, a working website on its own domain, and a work email on that domain. Apple doesn't accept DBAs or trade names.<sup><a href="#s5">5</a>,<a href="#s6">6</a></sup></li>
+      <li><b>Services that take a shop's own card ID:</b> <b>PassKit</b> (it creates the request file, the shop's Apple account turns it into the certificate, and it recommends a separate certificate per brand). It runs an agency model: "all digital pass campaigns for your end-clients within this single, centralized PassKit account", and clients don't log in.<sup><a href="#s20">20</a>,<a href="#s21">21</a></sup> <b>Passcreator</b> also manages your own certificates (backup choice).<sup><a href="#s26">26</a></sup></li>
+    </ul>
+  </div>
+
+  <div class="opt" id="optC">
+    <h3>C. The shop owns its card ID, and we run it on our own system <span class="pill y">inside the rules</span> <span class="pill b">later</span></h3>
+    <p class="who">Same ownership as B. Our own Cloudflare system signs each shop's cards with that shop's certificate.</p>
+    <ul>
+      <li>Same rules and agreement as B.<sup><a href="#s1">1</a>,<a href="#s2">2</a></sup></li>
+      <li>About 3 to 5 weeks to build, plus a yearly certificate renewal per shop (from the deep dive).<sup><a href="#s25">25</a>,<a href="#s31">31</a></sup></li>
+      <li>Worth it once 3 or more paying shops use it: no service fee, and stamps come straight from the owner web app.</li>
+    </ul>
+  </div>
+
+  <h3>Google Wallet: one SANO account, or one per shop?</h3>
+  <ul class="tight">
+    <li><b>Google allows a service to send cards for many businesses</b>, if the businesses authorized it: "If you are an aggregator submitting content to Google via the API on behalf of other parties … you represent and warrant that you are authorized by such third parties." Our card agreement covers that.<sup><a href="#s10">10</a></sup></li>
+    <li><b>On a rented service (route B):</b> the service handles Google. Nothing extra for us to set up.</li>
+    <li><b>On our own system (route C):</b> one SANO parent account with one issuer account per shop. Google's FAQ calls this "1 parent account to many issuer accounts" with "1 credential per business/issuer".<sup><a href="#s11">11</a></sup> Google says an account holding other merchants' cards needs "a new account on behalf of the merchant", carrying "the merchant's information".<sup><a href="#s12">12</a></sup> Users are added one business at a time.<sup><a href="#s17">17</a></sup></li>
+    <li>Only "trusted aggregators" can create those accounts automatically, so we'd make each one by hand in Google's console.<sup><a href="#s13">13</a></sup> Each starts in test mode until Google approves publishing.<sup><a href="#s15">15</a></sup></li>
+  </ul>
+
+  <div class="card">
+    <h2>Why B wins now, and C later</h2>
+    <ul class="tight">
+      <li><b>It follows Apple's own wording.</b> Each card is the shop's own, signed with the shop's own card ID.<sup><a href="#s1">1</a></sup></li>
+      <li><b>One problem can't spread.</b> If Apple pulls one shop's card ID, only that shop's cards are hit. No other shop is affected.<sup><a href="#s1">1</a>,<a href="#s8">8</a></sup> The rented service is still shared: if it raises its price or closes, every shop on it feels it. That's one more reason for route C later.</li>
+      <li><b>The shop keeps it.</b> It's their account and their customers, which matches the promise on our pricing page that the customer information is theirs.<sup><a href="#s30">30</a></sup> Because each shop already owns its card ID, moving to our own system later needs no new Apple account.</li>
+      <li><b>Nothing to build now.</b> The rented service already handles signing, updates, Google cards and a staff app.<sup><a href="#s21">21</a>,<a href="#s23">23</a></sup></li>
+      <li><b>The trade-off:</b> it's slower to start (a week or two for the shop's Apple account), and $99 a year per shop.<sup><a href="#s5">5</a>,<a href="#s6">6</a></sup></li>
+    </ul>
+  </div>
+</section>
+
+<!-- PART 2 -->
+<section class="part" id="rollout">
+  <h2><span class="l">2</span> The rollout, step by step</h2>
+  <p class="sub">A checklist. Amber tags need your OK.</p>
+
+  <div class="phase">SANO's own setup <span>· days 1 to 3</span></div>
+  <ol class="check">
+    <li><span class="n">1</span><b class="t">Approve the route and the budget <span class="ok">Your OK</span></b>
+      <p>Route B on PassKit, as on this page.</p>
+      <p class="meta"><b>Cost:</b> nothing yet.</p></li>
+    <li><span class="n">2</span><b class="t">Open our agency account on the service <span class="ok">Your OK: spend</span></b>
+      <p>One account holds every shop's card program. Shops never log in to it.<sup><a href="#s21">21</a></sup></p>
+      <p class="meta"><b>Cost:</b> $0 for 45 days, then from $39.50 a month.<sup><a href="#s22">22</a></sup></p></li>
+    <li><span class="n">3</span><b class="t">Write the one-page card agreement <span class="ok">Your OK: wording</span></b>
+      <ul>
+        <li>The shop authorizes us to run its card program for it. Apple needs this in writing, and Google's terms need the shop's authorization.<sup><a href="#s2">2</a>,<a href="#s10">10</a></sup></li>
+        <li>It states that the shop owns its Apple account, its card ID and its customer list.</li>
+        <li>It states the notice rules in step 14, and that the shop can't charge customers to use the card (Apple's rule).<sup><a href="#s1">1</a></sup></li>
+      </ul>
+      <p class="meta"><b>Cost:</b> our time. Whether a lawyer reviews it is your call.</p></li>
+  </ol>
+
+  <div class="phase">The first pilot shop <span>· week 1 to 2</span></div>
+  <ol class="check" start="4">
+    <li><span class="n">4</span><b class="t">Pick the shop <span class="ok">You pick</span></b>
+      <ul>
+        <li><b>Fits:</b> the same customer every 2 to 6 weeks (lashes, nails, brows, barbers, hair, med spas, car washes, detailers, oil-change shops), and a front desk that will ask every customer.</li>
+        <li><b>Better if</b> it's already on a SANO package, so the card link can ride in its booking confirmations.</li>
+        <li><b>Skip:</b> once-a-year trades like HVAC or roofing. The card never fills.</li>
+      </ul></li>
+    <li><span class="n">5</span><b class="t">The shop gets its Apple account</b>
+      <ul>
+        <li><b>LLC or corporation:</b> look up or request the D-U-N-S number (free, up to 5 business days, then up to 2 for Apple to see it), then enroll as an organization.<sup><a href="#s6">6</a>,<a href="#s5">5</a></sup></li>
+        <li><b>Sole proprietor:</b> enrolls as an individual under the owner's legal name. No D-U-N-S needed.<sup><a href="#s5">5</a>,<a href="#s6">6</a></sup></li>
+        <li>The person enrolling must have authority to sign for the business.<sup><a href="#s5">5</a></sup></li>
+      </ul>
+      <p class="meta"><b>Cost:</b> $99 a year.<sup><a href="#s5">5</a></sup> <span class="ok">Your OK: who pays</span></p></li>
+    <li><span class="n">6</span><b class="t">Make the shop's card ID and load it</b>
+      <ul>
+        <li><b>Organization:</b> the owner adds our person as an Admin, and we do it.<sup><a href="#s3">3</a></sup> <b>Individual:</b> the owner does it on a 10-minute call with us.<sup><a href="#s4">4</a></sup></li>
+        <li>Register the card ID, upload the service's request file, download the certificate, and load it into the shop's project on the service.<sup><a href="#s3">3</a>,<a href="#s20">20</a></sup></li>
+        <li>Put the renewal on our calendar: every 12 months. A lapsed certificate means no new cards and no updates.<sup><a href="#s25">25</a>,<a href="#s8">8</a></sup></li>
+      </ul></li>
+  </ol>
+
+  <div class="phase">Design the card <span>· week 1 to 2, while Apple reviews</span></div>
+  <ol class="check" start="7">
+    <li><span class="n">7</span><b class="t">Design it with the owner</b>
+      <ul>
+        <li><b>Front:</b> logo, colors, "Visits: 3 of 10" and the reward the owner picks (for example "10th visit: free brow tint").</li>
+        <li><b>Back:</b> Apple requires the shop's name, address, phone and email.<sup><a href="#s1">1</a></sup> Add a "Book again" link and short card terms.</li>
+        <li>Add the shop's address so the card can show on the lock screen nearby. Up to 10 places are allowed, and it isn't guaranteed to show.<sup><a href="#s9">9</a></sup></li>
+        <li><b>Pilot shortcut:</b> show visits as a number. A row of stamp pictures needs the service's developer tools, so it waits until after the pilot.<sup><a href="#s24">24</a></sup></li>
+      </ul></li>
+    <li><span class="n">8</span><b class="t">Test before any customer sees it</b>
+      <p>On a real iPhone and a real Android, check four things: adding the card, a stamp, the reward, and the lock-screen note.</p></li>
+  </ol>
+
+  <div class="phase">Go live at the counter <span>· about week 2 to 3</span></div>
+  <ol class="check" start="9">
+    <li><span class="n">9</span><b class="t">Customers add it with a QR code at the counter</b>
+      <p>A small sign: "Get your visit card: scan to add it to Apple Wallet or Google Wallet." The desk asks at every checkout, because nobody scans a sign on their own. The customer taps Add: Apple only loads a card once the customer accepts it.<sup><a href="#s1">1</a></sup></p>
+      <p class="meta"><b>Cost:</b> printing a sign (not priced here).</p></li>
+    <li><span class="n">10</span><b class="t">Or with a link from our receptionist, only with consent</b>
+      <p>Send the "add your card" link only to customers who already said yes to texts from the shop (the same written permission our marketing texts need),<sup><a href="#s30">30</a></sup> or to a customer who asks for it. Never to a list that didn't say yes.</p></li>
+  </ol>
+
+  <div class="phase">Stamping and rewards <span>· from day one</span></div>
+  <ol class="check" start="11">
+    <li><span class="n">11</span><b class="t">Staff stamp with a free phone app</b>
+      <p>The front desk opens PassKit's free PassReader app, scans the QR code on the customer's card, and adds one visit ("adjust points balances on the spot"). It works on iPhone and Android.<sup><a href="#s23">23</a></sup></p>
+      <p class="meta"><b>Cost:</b> each person needs a login; the plan includes one. A front-desk login moves the plan to $59.25 a month.<sup><a href="#s22">22</a>,<a href="#s23">23</a></sup> <span class="ok">Your OK: spend</span></p></li>
+    <li><span class="n">12</span><b class="t">Redeem the reward</b>
+      <p>At 10 of 10 the card shows "Reward ready". Staff scan it, give the reward and set visits back to 0. House rule: one stamp per paid visit. The owner decides anything unusual.</p></li>
+    <li><span class="n">13</span><b class="t">Our receptionist backs it up</b>
+      <p>The back of the card carries the shop's number, which our receptionist answers, so card questions reach the shop.</p></li>
+  </ol>
+
+  <div class="phase">Update notices, within the rules <span>· always</span></div>
+  <ol class="check" start="14">
+    <li><span class="n">14</span><b class="t">Only card news on the lock screen</b>
+      <ul>
+        <li><b>Allowed:</b> "Visit added: 7 of 10", "Your free visit is ready", "Your reward expires Friday".</li>
+        <li><b>Not allowed:</b> sales, discounts, "book now" offers. Apple: "Never use a change message for marketing or other noncritical communication."<sup><a href="#s7">7</a></sup> Promotions go in texts and emails, to customers who gave permission.</li>
+        <li>Google allows at most 3 notices a day,<sup><a href="#s16">16</a></sup> but its FAQ still says developer-written notices "are not currently supported".<sup><a href="#s11">11</a></sup> Test it on Android before promising it.</li>
+        <li><b>We write the notices, not the owner.</b> That's in the card agreement.</li>
+      </ul></li>
+  </ol>
+
+  <div class="phase">What to count <span>· one line</span></div>
+  <div class="card" id="count" style="margin-top:0">
+    <p style="margin:0">Count cards added for every customer served, whether card holders come back sooner than before, and how many rewards are redeemed. No dashboard: we read it off the service once a week.</p>
+  </div>
+
+  <div class="phase">From pilot to an offer <span>· day 60 to 75</span></div>
+  <ol class="check" start="15">
+    <li><span class="n">15</span><b class="t">Decide: offer it or drop it <span class="ok">Your OK</span></b>
+      <ul>
+        <li><b>Growth, Scale and Total Transformation:</b> it fits inside "Customers brought back when they're due", which these packages already include.<sup><a href="#s30">30</a></sup></li>
+        <li><b>Starter</b> doesn't include that, so for Starter it's an add-on. <b>Price: you set it.</b><sup><a href="#s30">30</a></sup></li>
+        <li><b>Total Transformation</b> already promises "your own app for your customers, with your name and logo". The card is a light piece of that.<sup><a href="#s30">30</a></sup></li>
+        <li>Keep it off the pricing page until the pilot proves it.</li>
+      </ul></li>
+    <li><span class="n">16</span><b class="t">Shops 2 and 3</b>
+      <p>Same steps 4 to 14. Each shop gets its own Apple account and card ID, all run from our one service account. The service cost grows with logins and with cards past 250.<sup><a href="#s22">22</a></sup></p></li>
+    <li><span class="n">17</span><b class="t">Our own system (route C) <span class="ok">Your OK</span></b>
+      <p>Once 3 or more paying shops use it, compare the service bill against 3 to 5 weeks of building.<sup><a href="#s31">31</a></sup></p></li>
+  </ol>
+
+  <div class="pitch" id="pitch"><small>One line for owners</small>Your regulars get a punch card in their phone's Wallet. There's no app and no paper to lose, and it tells them when their free visit is ready.</div>
+</section>
+
+<!-- TIMELINE -->
+<section class="part" id="timeline">
+  <h2>Timeline</h2>
+  <p class="sub">From your OK. Apple's review time for the shop's account is the unknown.</p>
+  <ul class="time">
+    <li><b>Days 1 to 3</b>Your OKs, our service account, the card agreement.</li>
+    <li><b>Week 1</b>Pick the shop. The shop signs and starts its D-U-N-S number and Apple account.</li>
+    <li><b>Weeks 1 to 2</b>Design the card and test it, while Apple reviews.</li>
+    <li><b>Weeks 2 to 3</b>Load the card ID. The QR sign goes up and staff learn to stamp (15 minutes).</li>
+    <li><b>Weeks 3 to 11</b>60-day pilot. The service's free trial ends during it (day 45).</li>
+    <li><b>About week 11</b>Decide whether to offer it, where it goes, and the price (you set it).</li>
+  </ul>
+</section>
+
+<!-- DECISIONS -->
+<section class="part" id="decisions">
+  <h2>Decisions for you</h2>
+  <p class="sub">Nothing on this list happens without your OK.</p>
+  <ol class="decide">
+    <li><b>The route</b>Route B now: each shop owns its card ID, and we run it on PassKit. Route C later.</li>
+    <li><b>Spending on the service</b>$39.50 a month after the 45-day trial, or $59.25 with a front-desk login.<sup><a href="#s22">22</a></sup></li>
+    <li><b>The pilot shop</b>Your pick, from the "Fits" list in step 4.</li>
+    <li><b>What the pilot shop pays</b>You set it.</li>
+    <li><b>Who pays Apple's $99 a year</b>The account must be in the shop's name either way. Simplest: the shop pays it directly.<sup><a href="#s5">5</a></sup></li>
+    <li><b>The card agreement</b>Its wording, and whether a lawyer reads it first.</li>
+    <li><b>If the shop's Apple account stalls past about 2 weeks</b>Choose one: wait, start with Google Wallet only, or run a short test on a service's own card ID (route A, the gray zone).</li>
+    <li><b>After 60 days</b>Offer it or drop it. Inside Growth and up, an add-on for Starter, and the price.</li>
+  </ol>
+</section>
+
+<section class="part sources" id="sources">
+  <h2>Sources</h2>
+  <p class="note">Read December 8, 2026. Apple's and Google's own documents first. Vendor pages are marked. This is our reading of the agreements, not legal advice.</p>
+  <ol>
+    <li id="s1">Apple Developer Program License Agreement, Attachment 5 "Additional Terms for Passes": §1 (own brand, Service Provider, "sign a third party's pass"), §2.1 (users must accept), §2.3 (name, address, phone, email on the pass; no fees to users), §4 (revoke "for any reason"): <a href="https://developer.apple.com/support/terms/apple-developer-program-license-agreement/">developer.apple.com/support/terms/apple-developer-program-license-agreement/</a></li>
+    <li id="s2">Same agreement, §2.9 "Third-Party Service Providers" (solely on your behalf, binding written agreement, their acts count as yours) and the Note after §1.2 on contractors ("adding them to Your team to perform development work for You"): <a href="https://developer.apple.com/support/terms/apple-developer-program-license-agreement/">developer.apple.com/support/terms/apple-developer-program-license-agreement/</a></li>
+    <li id="s3">Apple, Create Wallet identifiers and certificates ("Required role: Account Holder or Admin"; the steps): <a href="https://developer.apple.com/help/account/capabilities/create-wallet-identifiers-and-certificates/">developer.apple.com/help/account/capabilities/create-wallet-identifiers-and-certificates/</a></li>
+    <li id="s4">Apple, Roles ("Certificates, Identifiers &amp; Profiles is only available to Account Holders and members of an organization's team"): <a href="https://developer.apple.com/help/account/access/roles/">developer.apple.com/help/account/access/roles/</a></li>
+    <li id="s5">Apple, Enrollment ($99 a year; legal entity; no DBAs or trade names; website and work email on own domain; sole proprietors enroll as individuals; signing authority): <a href="https://developer.apple.com/support/enrollment/">developer.apple.com/support/enrollment/</a></li>
+    <li id="s6">Apple, D-U-N-S Number (free; up to 5 business days; up to 2 more for Apple; LLCs and corporations; individuals don't need one): <a href="https://developer.apple.com/support/D-U-N-S/">developer.apple.com/support/D-U-N-S/</a></li>
+    <li id="s7">Apple, Human Interface Guidelines: Wallet ("Never use a change message for marketing…"): <a href="https://developer.apple.com/design/human-interface-guidelines/wallet">developer.apple.com/design/human-interface-guidelines/wallet</a></li>
+    <li id="s8">Apple, Certificates support (expired vs revoked pass certificates): <a href="https://developer.apple.com/support/certificates/">developer.apple.com/support/certificates/</a></li>
+    <li id="s9">Apple, Showing a pass on the Lock Screen (up to 10 locations): <a href="https://developer.apple.com/documentation/walletpasses/showing-a-pass-on-the-lock-screen">developer.apple.com/documentation/walletpasses/showing-a-pass-on-the-lock-screen</a></li>
+    <li id="s10">Google Wallet API Terms of Service (aggregators "authorized by such third parties"; last modified June 8, 2022): <a href="https://developers.google.com/wallet/generic/resources/terms-of-service">developers.google.com/wallet/generic/resources/terms-of-service</a></li>
+    <li id="s11">Google, Loyalty cards FAQ ("1 parent account to many issuer accounts"; "1 credential per business/issuer"; older line on push notices): <a href="https://developers.google.com/wallet/retail/loyalty-cards/resources/faq">developers.google.com/wallet/retail/loyalty-cards/resources/faq</a></li>
+    <li id="s12">Google, Smart Tap issuer account configuration ("a new account on behalf of the merchant", "must contain the merchant's information"): <a href="https://developers.google.com/wallet/smart-tap/introduction/issuer-configuration">developers.google.com/wallet/smart-tap/introduction/issuer-configuration</a></li>
+    <li id="s13">Google, Create issuer accounts programmatically ("Only trusted aggregators"): <a href="https://developers.google.com/wallet/tickets/transit-passes/qr-code/resources/create-issuer-accounts-programmatically">developers.google.com/wallet/tickets/transit-passes/qr-code/resources/create-issuer-accounts-programmatically</a></li>
+    <li id="s14">Google, Issuer onboarding: <a href="https://developers.google.com/wallet/retail/loyalty-cards/getting-started/issuer-onboarding">developers.google.com/wallet/retail/loyalty-cards/getting-started/issuer-onboarding</a></li>
+    <li id="s15">Google, Request publishing access (test mode, review): <a href="https://developers.google.com/wallet/retail/loyalty-cards/getting-started/request-publishing-access">developers.google.com/wallet/retail/loyalty-cards/getting-started/request-publishing-access</a></li>
+    <li id="s16">Google, Trigger push notifications for loyalty cards (3 per 24 hours): <a href="https://developers.google.com/wallet/retail/loyalty-cards/use-cases/trigger-push-notifications">developers.google.com/wallet/retail/loyalty-cards/use-cases/trigger-push-notifications</a></li>
+    <li id="s17">Google Pay &amp; Wallet Console help, Users page (users added per business): <a href="https://support.google.com/googlepay/businessconsole/answer/10878869?hl=en">support.google.com/googlepay/businessconsole/answer/10878869</a></li>
+    <li id="s18">PassKit help, Can I use the same Apple certificate for multiple brands? Vendor doc: <a href="https://help.passkit.com/en/articles/5447613-can-i-use-the-same-apple-certificate-for-multiple-brands">help.passkit.com/en/articles/5447613</a></li>
+    <li id="s19">PassKit help, Why do I need an Apple developer account? ("Apple requires every issuer to use their own Pass Type ID"). Vendor doc: <a href="https://help.passkit.com/en/articles/2010098-why-do-i-need-an-apple-developer-account">help.passkit.com/en/articles/2010098</a></li>
+    <li id="s20">PassKit help, Adding a certificate to your account (PassKit makes the request file; one certificate per brand). Vendor doc: <a href="https://help.passkit.com/en/articles/3631930-adding-a-certificate-to-your-account">help.passkit.com/en/articles/3631930</a></li>
+    <li id="s21">PassKit help, Getting started with PassKit as an agency (one central account, clients don't log in, one invoice). Vendor doc: <a href="https://help.passkit.com/en/articles/11869179-getting-started-with-passkit-as-an-agency">help.passkit.com/en/articles/11869179</a></li>
+    <li id="s22">PassKit pricing (45-day trial) and rate card ($39.50 for 1 team member, $59.25 for 2; 250 long-life cards included, then $0.045): <a href="https://passkit.com/pricing/">passkit.com/pricing/</a> · <a href="https://passkit.com/pricing/rates/">passkit.com/pricing/rates/</a></li>
+    <li id="s23">PassKit PassReader (free staff app, one login included, each user logs in) and its App Store listing ("adjust points balances on the spot"): <a href="https://help.passkit.com/en/articles/6515091-introducing-the-passkit-scanning-app">help.passkit.com/en/articles/6515091</a> · <a href="https://apps.apple.com/us/app/-/id1564208423">apps.apple.com/us/app/id1564208423</a></li>
+    <li id="s24">PassKit help, Create a stamp card (stamp pictures set through the API). Vendor doc: <a href="https://help.passkit.com/en/articles/15969200-create-a-stamp-card">help.passkit.com/en/articles/15969200</a></li>
+    <li id="s25">PassKit help, Renewing a certificate ("must be renewed every 12 months"). Vendor doc: <a href="https://help.passkit.com/en/articles/4494780-renewing-a-certificate">help.passkit.com/en/articles/4494780</a></li>
+    <li id="s26">Passcreator, Certificates ("issue and update Apple Wallet passes under your own brand"). Vendor doc: <a href="https://service.passcreator.com/portal/en/kb/articles/certificates">service.passcreator.com/portal/en/kb/articles/certificates</a></li>
+    <li id="s27">PassSlot, Pass certificates (shared IDs "for evaluation and testing purposes only"). Vendor doc: <a href="https://www.passslot.com/documentation/passcertificates">passslot.com/documentation/passcertificates</a></li>
+    <li id="s28">Loopy Loyalty pricing (Starter $25 a month, 15-day trial): <a href="https://loopyloyalty.com/pricing">loopyloyalty.com/pricing</a></li>
+    <li id="s29">Boomerangme, for agencies (white-label, sub-accounts): <a href="https://boomerangme.com/who-its-for/agencies">boomerangme.com/who-its-for/agencies</a></li>
+    <li id="s30">SANO Systems pricing (what each package includes; the marketing-text permission note; "Who owns my customer information? You do"): <a href="https://sanosystems.co/pricing.html">sanosystems.co/pricing.html</a></li>
+    <li id="s31">Our deep dive, December 8, 2026 (build sketch, effort estimate, vendor prices): <a href="https://jasper4-web.github.io/shared-pages/wallet-cards-deep-dive/">jasper4-web.github.io/shared-pages/wallet-cards-deep-dive/</a></li>
+  </ol>
+</section>
+
+<footer>Research and writing only: no accounts were made, nothing was bought, and no one was contacted. Other companies' prices are their public prices. SANO's own prices are set by you and appear only on our pricing page.</footer>
+</div>
+</body>
+</html>
