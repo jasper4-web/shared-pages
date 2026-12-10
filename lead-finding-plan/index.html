@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Finding owners who are already asking · lead plan 12/9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#09090B;--ink-soft:#3A3A40;--ink-mut:#63636B;
+  --blue:#0070F3;--blue-d:#0050C8;--blue-t:#E8F1FE;
+  --white:#FFFFFF;--paper:#f5f0e8;--paper-2:#EDE6DA;--line:#E3DCD0;
+  --amber:#F5A623;--green:#12A55F;--mint:#E7F7EF;--red:#D92D20;
+  --sans:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.5;font-size:16px;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:var(--blue-d);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+header .kick{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mut)}
+h1{font-size:28px;line-height:1.1;letter-spacing:-.02em;margin:6px 0 8px}
+h2{font-size:21px;letter-spacing:-.01em;margin:34px 0 10px;line-height:1.2}
+h3{font-size:16px;margin:0}
+p{margin:0 0 10px}
+.lede{color:var(--ink-soft);font-size:16px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 10px 40px rgba(9,9,11,.06)}
+.dark{background:var(--ink);color:#fff;border:none}
+.dark .mut{color:#B9B9C2}
+.mut{color:var(--ink-mut)}
+.small{font-size:13px}
+
+/* the big number */
+.stat{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:14px 0 6px;text-align:center}
+.stat .n{font-size:34px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.stat .l{font-size:12px;color:#B9B9C2;margin-top:4px}
+.stat .arrow{font-size:26px;color:var(--amber)}
+.stat .bad .n{color:var(--amber)}
+
+/* flow */
+.flow{display:grid;grid-template-columns:1fr;gap:0;margin-top:12px}
+.step{background:var(--blue-t);border:1px solid #cfe1fb;border-radius:12px;padding:10px 12px;font-size:14px}
+.step b{display:block;font-size:15px}
+.down{text-align:center;color:var(--blue);font-size:18px;line-height:1;padding:3px 0}
+.step.out{background:var(--ink);color:#fff;border-color:var(--ink)}
+.step.out .mut{color:#B9B9C2}
+
+/* this week */
+.moves{list-style:none;display:grid;gap:10px;counter-reset:m}
+.moves li{position:relative;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:12px 12px 12px 54px;counter-increment:m}
+.moves li::before{content:counter(m);position:absolute;left:12px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px}
+.moves li.ok::before{background:var(--amber);color:var(--ink)}
+.moves .t{font-weight:700;font-size:16px;line-height:1.25}
+.moves .d{font-size:14px;color:var(--ink-soft);margin-top:3px}
+.moves .who{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--paper-2);color:var(--ink-soft)}
+.moves .chk{font-size:12px;color:var(--ink-mut);margin-top:5px}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chip{font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.q-h{background:var(--blue);color:#fff}
+.q-m{background:var(--blue-t);color:var(--blue-d)}
+.q-l{background:var(--paper-2);color:var(--ink-mut)}
+.start{background:var(--ink);color:#fff}
+.okc{background:#FDEBC8;color:#8a5a00}
+.park{background:#F3E1DF;color:#9b2c22}
+.done{background:var(--mint);color:#0b6e3f}
+
+/* groups + source cards */
+.group{margin-top:22px}
+.ghead{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.ghead .tag{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue-d)}
+.ghead .gd{font-size:13px;color:var(--ink-mut)}
+details.src{background:var(--white);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;overflow:hidden}
+details.src[open]{border-color:#cfe1fb;box-shadow:0 6px 24px rgba(0,112,243,.08)}
+details.src summary{list-style:none;cursor:pointer;padding:12px 40px 12px 14px;position:relative}
+details.src summary::-webkit-details-marker{display:none}
+details.src summary::after{content:"+";position:absolute;right:14px;top:10px;font-size:22px;color:var(--blue);font-weight:500}
+details.src[open] summary::after{content:"\2212"}
+.sname{font-weight:700;font-size:16px;line-height:1.25}
+.sline{font-size:14px;color:var(--ink-soft);margin-top:2px}
+.sbody{padding:0 14px 14px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:84px 1fr;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.row:last-child{border-bottom:none}
+.row .k{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-mut);padding-top:2px}
+.say{font-style:italic;color:var(--ink)}
+.rule{margin-top:8px;font-size:13px;background:var(--paper);border-radius:10px;padding:8px 10px;color:var(--ink-soft)}
+
+/* who does what */
+.who3{display:grid;grid-template-columns:1fr;gap:10px}
+.who3 .card h3{margin-bottom:6px}
+.who3 ul{padding-left:18px;font-size:14px;color:var(--ink-soft)}
+.who3 li{margin-bottom:4px}
+.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:2px 7px;margin-bottom:6px}
+.b-ag{background:var(--blue-t);color:var(--blue-d)}
+.b-you{background:#FDEBC8;color:#8a5a00}
+.b-rep{background:var(--mint);color:#0b6e3f}
+
+/* ok list */
+.oklist{list-style:none;display:grid;gap:8px}
+.oklist li{background:var(--white);border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:12px;padding:10px 12px;font-size:14px}
+.oklist li b{font-size:15px}
+.oklist .cost{display:inline-block;font-size:12px;font-weight:600;color:var(--ink-mut);margin-left:2px}
+
+.law{background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45}
+.law b{color:var(--amber)}
+.rulings{list-style:none;font-size:14px;display:grid;gap:6px}
+.rulings li{padding:8px 10px;background:var(--white);border:1px solid var(--line);border-radius:10px}
+footer{margin-top:30px;font-size:12px;color:var(--ink-mut);text-align:center}
+
+@media (min-width:700px){
+  h1{font-size:36px}
+  .flow{grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:stretch}
+  .down{display:flex;align-items:center;padding:0 4px}
+  .down span{transform:rotate(-90deg)}
+  .who3{grid-template-columns:1fr 1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kick">SANO Systems · lead-finding plan · Wed 12/9</div>
+  <h1>Find the owners who are already asking for help</h1>
+  <p class="lede">Your ask: listen on Reddit, Google, Facebook and the places we haven't thought of, so every first contact is already a qualified lead.</p>
+</header>
+
+<!-- ONE-SCREEN SUMMARY -->
+<section class="card dark" style="margin-top:14px" id="summary">
+  <h3 style="color:#fff">The honest starting point</h3>
+  <div class="stat">
+    <div><div class="n">1,800</div><div class="l">posts our listening net reads each weekday (since 11/4)</div></div>
+    <div class="arrow">&rarr;</div>
+    <div class="bad"><div class="n">2</div><div class="l">real owners found in 24 runs</div></div>
+  </div>
+  <p class="mut small" style="margin-top:8px">Why so few: today it listens on Bluesky, Mastodon, Hacker News and local news. Those gave <b style="color:#fff">zero</b> owners. Both owners came from trade forums. The owners talk on Reddit, in Facebook groups, on job boards and in Google reviews, and we aren't listening there yet.</p>
+  <p class="small" style="margin:10px 0 0;color:#fff"><b>The plan:</b> point the same net at the places owners actually talk. Agents do the reading and the drafting; you only tap the replies and the yeses below.</p>
+</section>
+
+<h2>Start this week: 5 moves</h2>
+<ol class="moves" id="moves">
+  <li>
+    <div class="t">Shops hiring a receptionist &rarr; email them</div>
+    <div class="d">An owner posting "front desk wanted" is about to pay someone to answer phones. Indeed's own job-alert emails land in a SANO inbox; agents keep the local service shops, find each shop's public email and add it to the cold-email list.</div>
+    <span class="who">Agents · needs 1 free account</span>
+    <div class="chk">Checked 12/9: <a href="https://www.indeed.com/legal">Indeed's terms</a> ban bots and scrapers, so we use only the alert emails we sign up for. Free.</div>
+  </li>
+  <li>
+    <div class="t">Reddit alerts &rarr; your daily reply sheet</div>
+    <div class="d">F5Bot emails us whenever a Reddit post uses our phrases ("answering service", "missing calls", "Ruby alternative"). The net scores them and drafts a help-first reply. You post the good ones from your own account.</div>
+    <span class="who">Agents + your taps · needs your OK</span>
+    <div class="chk">Checked 12/9: <a href="https://f5bot.com/">F5Bot</a> free plan covers Reddit, Hacker News and Lobsters, licensed for our own internal use. Its Gold plan ($49.99/mo, "for small businesses") isn't needed to start.</div>
+  </li>
+  <li>
+    <div class="t">Facebook groups, by hand</div>
+    <div class="d">Join 5 to 8 owner groups (Houston, our California towns, salon, restaurant, auto, trades). Your intro post goes first, then about 10 minutes a day searching the groups for the phrases. Agents draft replies from your screenshots.</div>
+    <span class="who">You (or our California rep) · $0</span>
+    <div class="chk">Checked 12/9: <a href="https://www.facebook.com/apps/site_scraping_tos_terms.php">Meta's terms</a> forbid automated collection without written permission, so a person reads Facebook. No bots.</div>
+  </li>
+  <li>
+    <div class="t">More forums into the net (agents only)</div>
+    <div class="d">Forums are where both real owners came from. Add the business sections of the trade forums plus the Square Seller Community (restaurants, salons, shops).</div>
+    <span class="who">Agents · $0 · no new accounts to read</span>
+    <div class="chk">Checked 12/9: the <a href="https://sellercommunity.com/t5/Orientation-Etiquette/Community-Etiquette-Guidelines/td-p/40441">Square community</a> offers RSS feeds and bans unprompted self-promotion, so replies there are help only.</div>
+  </li>
+  <li class="ok">
+    <div class="t">Google reviews that say "they never answer"</div>
+    <div class="d">Customers write "called 4 times, no answer" in a shop's reviews. We'd read reviews in the same slow, no-login Google Maps pull we already run for email lists, and email those shops first.</div>
+    <span class="who">Agents · $0 · needs your OK first</span>
+    <div class="chk">Checked 12/9: the <a href="https://github.com/gosom/google-maps-scraper">Maps tool we already use</a> is free (MIT) and can read review text; Google may only show a sample of reviews.</div>
+  </li>
+</ol>
+
+<h2>How it works</h2>
+<div class="flow" aria-label="how a lead moves">
+  <div class="step"><b>1 · Where owners ask</b>Reddit, Facebook groups, forums, job posts, Google reviews</div>
+  <div class="down"><span>&darr;</span></div>
+  <div class="step"><b>2 · Safety door</b>Strangers' text is read by a locked reader that can't act on it</div>
+  <div class="down"><span>&darr;</span></div>
+  <div class="step"><b>3 · Score</b>A real owner? A real pain? In our area? Not a vendor?</div>
+  <div class="down"><span>&darr;</span></div>
+  <div class="step out"><b>4 · Reach</b><span class="mut">Your reply sheet · the email list · a California walk-in</span></div>
+</div>
+
+<h2>Every place we found: 18</h2>
+<p class="mut small">Tap a place to open it. <span class="chip q-h">High</span> <span class="chip q-m">Medium</span> <span class="chip q-l">Low</span> = lead quality, then volume.</p>
+
+<!-- GROUP A -->
+<div class="group" id="groupA">
+  <div class="ghead"><span class="tag">A · Asking out loud</span><span class="gd">communities and comment sections</span></div>
+
+  <details class="src">
+    <summary><div class="sname">Reddit</div><div class="sline">Owners ask other owners what to use.</div>
+      <div class="chips"><span class="chip q-h">Quality high</span><span class="chip q-m">Volume medium</span><span class="chip start">Start: move 2</span><span class="chip okc">Needs OK</span></div></summary>
+    <div class="sbody">
+      <div class="row"><div class="k">Looks like</div><div><span class="say">"Is a virtual receptionist worth it for a 3-person shop?"</span> · <span class="say">"I miss calls when I'm under a car."</span> · <span class="say">"Ruby got too expensive, alternatives?"</span></div></div>
+      <div class="row"><div class="k">Find it</div><div>F5Bot free email alerts &rarr; the net. Reddit's own API: since Nov 2025 new keys need Reddit's approval (reported; Reddit's page blocks our reader).</div></div>
+      <div class="row"><div class="k">Allows</div><div>No scraping without permission; every subreddit sets its own self-promo rule and most ban pitches. <a href="https://redditinc.com/policies/user-agreement">User Agreement</a></div></div>
+      <div class="row"><div class="k">Reach</div><div>Public reply, help first, says who you are. A DM only if they ask.</div></div>
+      <div class="rule">Earlier ruling: "Reddit slow lane" was parked 11/3. Your text names Reddit, so un-parking it is on the OK list.</div>
+    </div>
+  </details>
+
+  <details class="src">
+    <summary><div class="sname">Facebook groups</div><div class="sline">Where most local owners actually talk.</div>
+      <div class="chips"><span class="chip q-h">Quality high</span><span class="chip q-h">Volume high</span><span class="chip start">Start: move 3</span></div></summary>
+    <div class="sbody">
+      <div class="row"><div class="k">Looks like</div><div><span class="say">"Anyone use an answering service? Worth it?"</span> · <span class="say">"How do you handle calls when you're with a client?"</span></div></div>
+      <div class="row"><div class="k">Find it</div><div>A person: join, turn on notifications, search the group. The Facebook Groups API was shut down in 2024.</div></div>
+      <div class="row"><div class="k">Allows</div><div>No automated collection without Meta's written permission. Group rules usually ban promotion outside promo days. <a href="https://www.facebook.com/apps/site_scraping_tos_terms.php">Meta terms</a></div></div>
+      <div class="row"><div class="k">Reach</div><div>Public comment after your intro post. DM only if asked.</div></div>
+      <div class="rule">Earlier ruling: our own owners' group ("Owner's Room") stays parked. This only joins other people's groups; intro-first (10/29) applies.</div>
+    </div>
+  </details>
+
+  <details class="src">
+    <summary><div class="sname">Trade forums</div><div class="sline">ContractorTalk, LawnSite, PlumbingZone, HVAC-Talk, SalonGeek and more.</div>
+      <div class="chips"><span class="chip q-h">Quality high</span><span class="chip q-l">Volume low</span><span class="chip done">Already listening</span><span class="chip start">Start: move 4</span></div></summary>
+    <div class="sbody">
+      <div class="row"><div class="k">Looks like</div><div><span class="say">"Office manager quit, the phones are a mess."</span> · <span class="say">"After-hours answering service, who do you use?"</span></div></div>
+      <div class="row"><div class="k">Find it</div><div>Public RSS feeds, already in the net (9 forums). Add each forum's business section.</div></div>
+      <div class="row"><div class="k">Allows</div><div>Each forum's rules; vendors usually need a sponsor or vendor section. Replies are help only.</div></div>
+      <div class="row"><div class="k">Reach</div><div>Public reply from your account, after an intro post.</div></div>
+    </div>
+  </details>
+
+  <details class="src">
+    <summary><div class="sname">Software-maker communities</div><div class="sline">Square Seller Community, plus the groups run by booking and field-service apps.</div>
+      <div class="chips"><span class="chip q-h">Quality high</span><span class="chip q-m">Volume medium</span><span class="chip start">Start: move 4</span></div></summary>
+    <div class="sbody">
+      <div class="row"><div class="k">Looks like</div><div><span class="say">"How do I handle phone orders when we're slammed?"</span> · <span class="say">"Customers keep calling while I'm doing hair."</span></div></div>
+      <div class="row"><div class="k">Find it</div><div>Square's forum has RSS &rarr; the net. Groups run by other software makers: by hand.</div></div>
+      <div class="row"><div class="k">Allows</div><div>No unprompted self-promotion; spam is removed without warning. <a href="https://sellercommunity.com/t5/Orientation-Etiquette/Community-Etiquette-Guidelines/td-p/40441">Square guidelines</a></div></div>
+      <div class="row"><div class="k">Reach</div><div>Public reply, help only.</div></div>
+    </div>
+  </details>
+
+  <details class="src">
+    <summary><div class="sname">Alignable</div><div class="sline">A network only for small-business owners, with a Q&amp;A board.</div>
+      <div class="chips"><span class="chip q-m">Quality medium</span><span class="chip q-l">Volume low</span></div></summary>
+    <div class="sbody">
+      <div class="row"><div class="k">Looks like</div><div><span class="say">"Best answering service for a small business?"</span> · <span class="say">"How do I stop missing calls?"</span></div></div>
+      <div class="row"><div class="k">Find it</div><div>By hand on its Q&amp;A, from our profile (drafted, not set up yet).</div></div>
+      <div class="row"><div class="k">Allows</div><div>Built for owners to answer and refer each other. Terms not checked; we'd read by hand only.</div></div>
+      <div class="row"><div class="k">Reach</div><div>Public answer; connection message.</div></div>
+    </div>
+  </details>
+
+  <details class="src">
+    <summary><div class="sname">Nextdoor</div><div class="sline">Big, but mostly neighbors hiring a plumber, not owners buying help.</div>
+      <div class="chips"><span class="chip q-l">Quality low</span><span class="chip q-h">Volume high</span></div></summary>
+    <div class="sbody">
+      <div class="row"><div class="k">Looks like</div><div>Rare: an owner posting <span class="say">"we're hiring a front desk"</span> in the neighborhood feed.</div></div>
+      <div class="row"><div class="k">Find it</div><div>By hand; feeds need a login.</div></div>
+      <div class="row"><div class="k">Allows</div><div>Promotion only from a free Business Page, never a personal account. <a href="https://blog.nextdoor.com/self-promotion-update">Nextdoor rule</a></div></div>
+      <div class="row"><div class="k">Reach</div><div>From SANO's Business Page. Better as a listing than a listening post.</div></div>
+    </div>
+  </details>
+
+  <details class="src">
+    <summary><div class="sname">Quora (English + Spanish)</div><div class="sline">Steady questions; many askers aren't owners.</div>
+      <div class="chips"><span class="chip q-l">Quality low</span><span class="chip q-m">Volume medium</span></div></summary>
+    <div class="sbody">
+      <div class="row"><div class="k">Looks like</div><div><span class="say">"What's the best answering service for a small business?"</span> · <span class="say">"&iquest;C&oacute;mo contesto las llamadas de mi negocio?"</span></div></div>
+      <div class="row"><div class="k">Find it</div><div>By hand, or Quora's own email digest.</div></div>
+      <div class="row"><div class="k">Allows</div><div>Real people only; say you work for SANO; no scraping. <a href="https://www.quora.com/about/tos">Quora terms</a></div></div>
+      <div class="row"><div class="k">Reach</div><div>Public answer (keeps working for months).</div></div>
+    </div>
+  </details>
+
+  <details class="src">
+    <summary><div class="sname">YouTube and TikTok comments</div><div class="sline">Owners ask under "never miss a call" and AI-receptionist videos.</div>
+      <div class="chips"><span class="chip q-m">Quality medium</span><span class="chip q-m">Volume medium</span></div></summary>
+    <div class="sbody">
+      <div class="row"><div class="k">Looks like</div><div><span class="say">"Would this work for a 2-chair barbershop?"</span> · <span class="say">"How do I set this up for my restaurant?"</span></div></div>
+      <div class="row"><div class="k">Find it</div><div>YouTube's official API reads comments on chosen videos (free daily quota). TikTok: by hand.</div></div>
+      <div class="row"><div class="k">Allows</div><div>Official API inside its terms. <a href="https://developers.google.com/youtube/terms/api-services-terms-of-service">YouTube API terms</a></div></div>
+      <div class="row"><div class="k">Reach</div><div>Public reply from a SANO account, disclosed.</div></div>
+    </div>
+  </details>
+
+  <details class="src">
+    <summary><div class="sname">X and Threads</div><div class="sline">We tried the cousins (Bluesky, Mastodon): mostly vendors, zero owners.</div>
+      <div class="chips"><span class="chip q-l">Quality low</span><span class="chip q-l">Volume low</span></div></summary>
+    <div class="sbody">
+      <div class="row"><div class="k">Looks like</div><div><span class="say">"Missed 6 calls today while I was on a job."</span></div></div>
+      <div class="row"><div class="k">Find it</div><div>Threads has an official keyword search; X's API is paid. Otherwise by hand.</div></div>
+      <div class="row"><div class="k">Allows</div><div>No scraping outside the official API. <a href="https://x.com/en/tos">X terms</a></div></div>
+      <div class="row"><div class="k">Reach</div><div>Public reply. Low priority.</div></div>
+    </div>
+  </details>
+
+  <details class="src">
+    <summary><div class="sname">LinkedIn</div><div class="sline">Local shop owners rarely post this here.</div>
+      <div class="chips"><span class="chip q-l">Quality low</span><span class="chip q-l">Volume low</span><span class="chip park">Parked 11/3</span></div></summary>
+    <div class="sbody">
+      <div class="row"><div class="k">Looks like</div><div><span class="say">"Looking for recommendations for a call-answering service."</span></div></div>
+      <div class="row"><div class="k">Find it</div><div>By hand only.</div></div>
+      <div class="row"><div class="k">Allows</div><div>Bans scraping and outside automation tools. <a href="https://www.linkedin.com/legal/user-agreement">User Agreement</a></div></div>
+      <div class="row"><div class="k">Reach</div><div>Comment or connection note. Leave parked.</div></div>
+    </div>
+  </details>
+</div>
+
+<!-- GROUP B -->
+<div class="group" id="groupB">
+  <div class="ghead"><span class="tag">B · Already shopping</span><span class="gd">job posts and marketplaces</span></div>
+
+  <details class="src">
+    <summary><div class="sname">Job posts: hiring a receptionist</div><div class="sline">Indeed, ZipRecruiter, Craigslist jobs, shop websites.</div>
+      <div class="chips"><span class="chip q-h">Quality high</span><span class="chip q-h">Volume high</span><span class="chip start">Start: move 1</span></div></summary>
+    <div class="sbody">
+      <div class="row"><div class="k">Looks like</div><div><span class="say">"Front desk receptionist, auto repair"</span> · <span class="say">"Salon coordinator: answer phones, book clients"</span> · <span class="say">"Dispatcher / CSR for HVAC"</span></div></div>
+      <div class="row"><div class="k">Find it</div><div>Indeed job-alert emails to a SANO inbox; Craigslist by hand.</div></div>
+      <div class="row"><div class="k">Allows</div><div>Indeed bans bots and scrapers; alerts we subscribe to are its own feature. <a href="https://www.indeed.com/legal">Indeed terms</a> · <a href="https://www.craigslist.org/about/terms.of.use">Craigslist terms</a></div></div>
+      <div class="row"><div class="k">Reach</div><div>Email the business at its public address (never through the job-application inbox). California shops: a walk-in.</div></div>
+    </div>
+  </details>
+
+  <details class="src">
+    <summary><div class="sname">Bark and Thumbtack requests</div><div class="sline">Buyers post a request; pros pay to answer.</div>
+      <div class="chips"><span class="chip q-h">Quality high</span><span class="chip q-m">Volume medium</span><span class="chip okc">Costs money</span></div></summary>
+    <div class="sbody">
+      <div class="row"><div class="k">Looks like</div><div>A request for a <span class="say">"telephone answering service"</span> or <span class="say">"virtual receptionist"</span>.</div></div>
+      <div class="row"><div class="k">Find it</div><div>The platform's own lead feed, after a pro profile.</div></div>
+      <div class="row"><div class="k">Allows</div><div>Pay per response; stay on-platform. <a href="https://www.thumbtack.com/terms/">Thumbtack terms</a></div></div>
+      <div class="row"><div class="k">Reach</div><div>In-platform message.</div></div>
+      <div class="rule">Earlier ruling: a small capped test outside Texas is already set (11/3), only when someone has time to close. Unchanged.</div>
+    </div>
+  </details>
+
+  <details class="src">
+    <summary><div class="sname">Upwork and Fiverr</div><div class="sline">"Need someone to answer my business calls" posts. Many are agencies or far away.</div>
+      <div class="chips"><span class="chip q-m">Quality medium</span><span class="chip q-m">Volume medium</span><span class="chip park">Parked 11/3</span></div></summary>
+    <div class="sbody">
+      <div class="row"><div class="k">Looks like</div><div><span class="say">"Virtual receptionist for a small dental office"</span> · <span class="say">"Set up AI phone answering for my shop"</span></div></div>
+      <div class="row"><div class="k">Find it</div><div>In-platform search (needs an account).</div></div>
+      <div class="row"><div class="k">Allows</div><div>No taking clients off the platform; Upwork bids cost money. <a href="https://www.upwork.com/legal">Upwork terms</a></div></div>
+      <div class="row"><div class="k">Reach</div><div>Proposal inside the platform only.</div></div>
+      <div class="rule">Earlier ruling: the "Gig Tripwire" lane was parked 11/3. Left parked.</div>
+    </div>
+  </details>
+
+  <details class="src">
+    <summary><div class="sname">Unhappy with their current service</div><div class="sline">Bad reviews of answering services on software review sites.</div>
+      <div class="chips"><span class="chip q-h">Intent high</span><span class="chip q-l">Reach low</span></div></summary>
+    <div class="sbody">
+      <div class="row"><div class="k">Looks like</div><div><span class="say">"They missed our calls and charged us anyway."</span> · <span class="say">"Looking for an alternative."</span></div></div>
+      <div class="row"><div class="k">Find it</div><div>Reviewers are anonymous, so we can't reach them. We borrow their words as search phrases everywhere else.</div></div>
+      <div class="row"><div class="k">Allows</div><div>Reading is fine; no contact path.</div></div>
+      <div class="row"><div class="k">Reach</div><div>None directly. Their words sharpen moves 1 to 4.</div></div>
+    </div>
+  </details>
+</div>
+
+<!-- GROUP C -->
+<div class="group" id="groupC">
+  <div class="ghead"><span class="tag">C · Pain you can see</span><span class="gd">Google and public records</span></div>
+
+  <details class="src">
+    <summary><div class="sname">Google reviews: "they never answer"</div><div class="sline">The owner isn't asking; their customers say it for them.</div>
+      <div class="chips"><span class="chip q-h">Quality high</span><span class="chip q-h">Volume high</span><span class="chip start">Start: move 5</span><span class="chip okc">Needs OK</span></div></summary>
+    <div class="sbody">
+      <div class="row"><div class="k">Looks like</div><div><span class="say">"Called 4 times, nobody picked up."</span> · <span class="say">"Voicemail full."</span> · <span class="say">"Nunca contestan el tel&eacute;fono."</span></div></div>
+      <div class="row"><div class="k">Find it</div><div>The same Google Maps pull we run for email lists: slow, no login, stops at the first block, with review reading on.</div></div>
+      <div class="row"><div class="k">Allows</div><div>Google's terms limit automated collection; you accepted that risk for listings on 11/20. <a href="https://policies.google.com/terms">Google terms</a></div></div>
+      <div class="row"><div class="k">Reach</div><div>Email the shop, kindly: "customers mention trouble getting through." Never quote a stranger's review back at them.</div></div>
+      <div class="rule">Earlier ruling: your 11/20 OK covers Maps pulls for email lists. Reading the reviews is one step past it, so it's on the OK list.</div>
+    </div>
+  </details>
+
+  <details class="src">
+    <summary><div class="sname">Google search and Google Alerts</div><div class="sline">A free backup net; Alerts rarely catch Reddit or Facebook threads.</div>
+      <div class="chips"><span class="chip q-m">Quality medium</span><span class="chip q-l">Volume low</span></div></summary>
+    <div class="sbody">
+      <div class="row"><div class="k">Looks like</div><div>New pages with <span class="say">"answering service" "small business"</span> or <span class="say">"missed calls" "my shop"</span>.</div></div>
+      <div class="row"><div class="k">Find it</div><div><a href="https://www.google.com/alerts">Google Alerts</a> emails, plus a person's site searches.</div></div>
+      <div class="row"><div class="k">Allows</div><div>No automated Google searches; Alerts are Google's own feature.</div></div>
+      <div class="row"><div class="k">Reach</div><div>Depends on where the page lives.</div></div>
+    </div>
+  </details>
+
+  <details class="src">
+    <summary><div class="sname">Brand-new businesses</div><div class="sline">Not asking yet, but a new shop needs its phones answered on day one.</div>
+      <div class="chips"><span class="chip q-m">Quality medium</span><span class="chip q-h">Volume high</span><span class="chip done">Texas already built</span></div></summary>
+    <div class="sbody">
+      <div class="row"><div class="k">Looks like</div><div>A new sales-tax permit or a new liquor permit (a restaurant about to open).</div></div>
+      <div class="row"><div class="k">Find it</div><div>Official open data. Texas is already pulled from the <a href="https://data.texas.gov/">state's open-data site</a>; add California city business licenses.</div></div>
+      <div class="row"><div class="k">Allows</div><div>Public records: allowed.</div></div>
+      <div class="row"><div class="k">Reach</div><div>Texas: email only. California towns: a walk-in.</div></div>
+    </div>
+  </details>
+</div>
+
+<!-- GROUP D -->
+<div class="group" id="groupD">
+  <div class="ghead"><span class="tag">D · Already ours</span><span class="gd">people who came to us</span></div>
+  <details class="src">
+    <summary><div class="sname">Our own posts, listings and site</div><div class="sline">Comments on our 6 social accounts, Google listing messages, the website.</div>
+      <div class="chips"><span class="chip q-h">Quality highest</span><span class="chip q-l">Volume low today</span></div></summary>
+    <div class="sbody">
+      <div class="row"><div class="k">Looks like</div><div><span class="say">"Does this work for my salon?"</span> · <span class="say">"How does it work?"</span></div></div>
+      <div class="row"><div class="k">Find it</div><div>Each platform's notifications. No scraping needed.</div></div>
+      <div class="row"><div class="k">Allows</div><div>Our own accounts.</div></div>
+      <div class="row"><div class="k">Reach</div><div>Reply the same day. They raised their hand.</div></div>
+    </div>
+  </details>
+</div>
+
+<h2>Who does what</h2>
+<div class="who3">
+  <div class="card"><span class="badge b-ag">Agents</span><h3>All the reading</h3>
+    <ul><li>Set up the feeds and alerts</li><li>Run the net every weekday</li><li>Score: real owner, real pain, our area</li><li>Draft help-first replies</li><li>Find shop emails, load the email list</li><li>Keep each group's rules on file</li><li>Count what turns into a conversation</li></ul></div>
+  <div class="card"><span class="badge b-you">You</span><h3>Taps only</h3>
+    <ul><li>Yes or no on the list below, once</li><li>Post the replies you like from your own account (your daily budget is 20; most days fewer)</li><li>Join the Facebook groups; intro post first</li><li>About 10 minutes a day in the groups</li></ul></div>
+  <div class="card"><span class="badge b-rep">California rep</span><h3>Doors</h3>
+    <ul><li>Walk into local shops that are hiring a front desk or just opened</li><li>Could take over the Facebook-group scroll for California groups</li></ul></div>
+</div>
+
+<h2>Needs your OK</h2>
+<ol class="oklist" id="oklist">
+  <li><b>Un-park Reddit</b> (parked 11/3), sign up for F5Bot with a SANO inbox, and a Reddit account for your replies. <span class="cost">$0 · 2 new accounts · posts are yours</span></li>
+  <li><b>An Indeed job-alert account</b> on a SANO inbox. <span class="cost">$0 · 1 new account · posts nothing</span></li>
+  <li><b>Join 5 to 8 Facebook groups</b> from your account and post your intro. <span class="cost">$0 · posts</span></li>
+  <li><b>Read Google reviews</b> in the Maps pull (one step past your 11/20 OK). <span class="cost">$0 · posts nothing</span></li>
+  <li><b>Later, not this week:</b> the small capped Bark/Thumbtack test, once someone has time to close. <span class="cost">spend</span></li>
+</ol>
+
+<h2>The rules (all sources)</h2>
+<div class="law"><b>Contact law, one line:</b> every email carries the one-line legal footer · no cold calls or texts · Texas owners in writing only · California sales calls only book an in-person meeting · every account says it's SANO, no fake people · where a site bans bots, a person reads it.</div>
+
+<h2>What earlier rulings say</h2>
+<ul class="rulings">
+  <li><b>Google Maps:</b> OK for email lists since 11/20. Followed.</li>
+  <li><b>Reddit:</b> parked 11/3. Your text names it; un-parking is on the OK list.</li>
+  <li><b>Upwork and Fiverr:</b> parked 11/3. Left parked.</li>
+  <li><b>Craigslist:</b> posting was rejected 11/3. Reading by hand only.</li>
+  <li><b>Groups:</b> intro post first (10/29). Applied everywhere.</li>
+  <li><b>Bark and Thumbtack:</b> the small capped test outside Texas stands.</li>
+</ul>
+
+<footer>Internal plan by SANO Systems · not indexed · no prices on this page · 12/9/2026</footer>
+</div>
+</body>
+</html>
