@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>One list, a text every time · lead system design 12/9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#09090B;--ink-soft:#3A3A40;--ink-mut:#63636B;
+  --blue:#0070F3;--blue-d:#0050C8;--blue-t:#E8F1FE;
+  --white:#FFFFFF;--paper:#f5f0e8;--paper-2:#EDE6DA;--line:#E3DCD0;
+  --amber:#F5A623;--amber-t:#FDEBC8;--green:#12A55F;--mint:#E7F7EF;--red:#D92D20;--red-t:#F3E1DF;
+  --sans:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.5;font-size:16px;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:var(--blue-d);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.wrap{max-width:760px;margin:0 auto;padding:14px 16px 48px}
+header .kick{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mut)}
+h1{font-size:26px;line-height:1.1;letter-spacing:-.02em;margin:4px 0 6px}
+h2{font-size:22px;letter-spacing:-.01em;margin:36px 0 8px;line-height:1.2;scroll-margin-top:12px}
+h3{font-size:16px;margin:0}
+p{margin:0 0 10px}
+.lede{color:var(--ink-soft);font-size:15px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 10px 40px rgba(9,9,11,.06)}
+.dark{background:var(--ink);color:#fff;border:none}
+.mut{color:var(--ink-mut)}
+.small{font-size:13px}
+.sec-lede{font-size:14px;color:var(--ink-soft);margin-bottom:12px}
+
+/* problem box (top) */
+.changed{margin-top:12px;background:var(--white);border:1px solid #e9c6c2;border-left:5px solid var(--red);border-radius:14px;padding:10px 14px}
+.changed .ch-h{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#9b2c22;margin-bottom:4px}
+.changed p{font-size:14.5px;line-height:1.4;margin:0 0 6px}
+.changed p:last-child{margin:0}
+
+/* summary: one phone screen */
+.sum{margin-top:10px;padding:14px 14px 12px}
+.sum .r{display:grid;grid-template-columns:78px 1fr;gap:10px;padding:7px 0;border-bottom:1px solid #26262c;font-size:14.5px;line-height:1.35}
+.sum .r:first-child{padding-top:0}
+.sum .r:last-of-type{border-bottom:none}
+.sum .k{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--amber);padding-top:2px}
+.sum b{color:#fff}
+.status{margin-top:8px;background:#1d1d22;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.4;color:#d6d6dc}
+.status .ok{color:#ffc766;font-weight:700}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.jump a{font-size:13px;font-weight:600;text-decoration:none;background:var(--white);border:1px solid var(--line);border-radius:999px;padding:5px 11px;color:var(--ink)}
+
+/* where we start */
+.lands{display:grid;grid-template-columns:1fr;gap:8px;margin-top:6px}
+.land{background:var(--white);border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:12px;padding:9px 12px;font-size:14px}
+.land.w{border-left-color:var(--green)}
+.land.e{border-left-color:var(--amber)}
+.land.r{border-left-color:var(--red)}
+.land.k{border-left-color:var(--ink-mut)}
+.land b{font-size:15px}
+.land .hand{display:block;margin-top:5px;font-size:13.5px;background:var(--amber-t);color:#5f3f00;border-radius:8px;padding:5px 8px}
+.door{margin-top:10px;font-size:13.5px;background:var(--blue-t);border-radius:12px;padding:9px 12px;color:var(--ink-soft)}
+
+/* the loop picture */
+.loopfig{display:block;width:100%;max-width:430px;height:auto;margin:6px auto 0}
+.loopfig text{font-family:var(--sans)}
+.figcap{font-size:13.5px;color:var(--ink-soft);text-align:center;margin:4px 0 0}
+
+/* the four parts */
+.part{background:var(--white);border:1px solid var(--line);border-radius:16px;margin-top:12px;overflow:hidden;scroll-margin-top:12px}
+.part .ph{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--paper-2)}
+.part .pn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.part.see .pn{background:var(--ink)}
+.part .ph h3{font-size:18px;line-height:1.15}
+.part .ph .pt{display:block;font-size:13px;font-weight:500;color:var(--ink-mut);line-height:1.3}
+.part .pb{padding:2px 14px 12px}
+.row{display:grid;grid-template-columns:76px 1fr;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.row:last-child{border-bottom:none}
+.row .k{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-mut);padding-top:2px}
+.row ul{list-style:none;display:grid;gap:4px}
+.row li{padding-left:12px;position:relative}
+.row li::before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:var(--blue)}
+
+/* phone bubbles */
+.phone{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:10px 10px 12px;display:grid;gap:6px;margin-top:8px}
+.plabel{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-mut);margin-top:4px}
+.plabel:first-child{margin-top:0}
+.bub{max-width:90%;justify-self:start;padding:8px 11px;border-radius:17px 17px 17px 5px;font-size:14px;line-height:1.38;background:#E9E9EB;color:#111;overflow-wrap:anywhere}
+.bub.draft{background:#F2F2F4;border:1px dashed #A9A9B0}
+.bub.me{justify-self:end;background:#0A84FF;color:#fff;border-radius:17px 17px 5px 17px}
+.bub .cmd{font-weight:600}
+.bub u{text-decoration:underline;color:#0050C8}
+
+/* timeline */
+.tl{list-style:none;position:relative;margin-top:6px}
+.tl::before{content:"";position:absolute;left:64px;top:6px;bottom:6px;width:2px;background:#cfe1fb}
+.tl li{display:grid;grid-template-columns:54px 1fr;gap:28px;padding:7px 0;position:relative}
+.tl li::before{content:"";position:absolute;left:57px;top:13px;width:12px;height:12px;border-radius:50%;background:var(--blue);border:2px solid var(--paper)}
+.tl li.you::before{background:var(--amber)}
+.tl li.q::before{background:var(--ink-mut)}
+.tl .when{font-size:12.5px;font-weight:700;text-align:right;line-height:1.25;padding-top:3px}
+.tl .what{font-size:14px;color:var(--ink-soft);line-height:1.4}
+.tl .what b{color:var(--ink);font-size:15px}
+
+/* lists */
+.rulings{list-style:none;font-size:14px;display:grid;gap:6px;margin-top:10px}
+.rulings li{padding:8px 10px;background:var(--white);border:1px solid var(--line);border-radius:10px}
+.steps{list-style:none;display:grid;gap:8px;counter-reset:m}
+.steps li{position:relative;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 50px;counter-increment:m;font-size:14px;color:var(--ink-soft)}
+.steps li::before{content:counter(m);position:absolute;left:12px;top:10px;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px}
+.steps.fail li::before{background:var(--red)}
+.steps .t{font-weight:700;color:var(--ink);font-size:15px;line-height:1.3;margin-bottom:2px}
+.steps .g{display:block;margin-top:5px;color:var(--ink)}
+.steps .g b{color:#0b6e3f}
+.oklist{list-style:none;display:grid;gap:8px}
+.oklist li{background:var(--white);border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:12px;padding:9px 12px;font-size:14px}
+.oklist li b{font-size:15px}
+.owners{display:grid;gap:0}
+.owners .row{grid-template-columns:96px 1fr}
+.bo{margin-top:16px}
+.bo .bh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin-bottom:6px}
+.bo .bh .tag{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue-d)}
+.bo .bh .gd{font-size:13px;color:var(--ink-mut)}
+.chip{font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.hand-c{background:var(--amber-t);color:#8a5a00}
+.ag{background:var(--blue-t);color:var(--blue-d)}
+.picks{list-style:none;display:grid;gap:6px;font-size:14px}
+.picks li{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.picks .why{display:block;color:var(--ink-mut);font-size:13.5px;margin-top:2px}
+.brought{margin-top:30px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-soft);display:grid;gap:5px}
+footer{margin-top:18px;font-size:12px;color:var(--ink-mut);text-align:center}
+
+@media (min-width:700px){
+  h1{font-size:34px}
+  .lands.two{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kick">SANO · lead system design · 12/9</div>
+  <h1>One list, and a text every time someone writes</h1>
+  <p class="lede">Your ask: see it every day, send the outreach back easily, and hear about every reply, every time.</p>
+</header>
+
+<!-- THE PROBLEM -->
+<section class="changed" id="problem" aria-label="the problem">
+  <div class="ch-h">The problem</div>
+  <p>Two real owners our net found (a contractor 11/4, a plumber 11/16) sat in a sheet on a computer. Nobody answered them and you never heard of them. People who message our TikTok, you only find by checking yourself.</p>
+  <p>Five piles keep their own lists today, and none of them tells you.</p>
+</section>
+
+<!-- THE ONE IDEA -->
+<section class="card dark sum" id="summary">
+  <div class="r"><div class="k">The idea</div><div><b>One list of people,</b> one number each, whoever they are and wherever they wrote.</div></div>
+  <div class="r"><div class="k">Writes in</div><div>Anyone who writes to us or answers us: <b>their own text, same day,</b> with a reply drafted. Never capped.</div></div>
+  <div class="r"><div class="k">Finds</div><div>Posts we find come <b>in two bundles,</b> at your 8:15 and 2:45 desk times. Only hot ones come alone.</div></div>
+  <div class="r"><div class="k">Folders</div><div><b>Nothing waits in a folder.</b> A nightly check compares every source with the list and flags anyone missed.</div></div>
+  <div class="status"><span class="ok">Design only.</span> Nothing is built or switched on. The same-day texts and the evening line are our proposal; what needs your yes is at the end.</div>
+</section>
+<nav class="jump" aria-label="jump to">
+  <a href="#loop">The loop</a><a href="#day">Your day</a><a href="#owners">Who runs it</a><a href="#by-hand">By hand</a><a href="#fails">How it fails</a><a href="#build">Build order</a><a href="#yes">Needs your yes</a>
+</nav>
+
+<h2>Where we start</h2>
+<div class="lands">
+  <div class="land w"><b>Texts you today</b><br>Website forms, bookings, payments and demo-line calls (within about 2 minutes). Cold-email replies, checked every 5 minutes.</div>
+  <div class="land r"><b>Runs, tells nobody</b><br>The listening net: once a day on the laptop, into a sheet that only lives there. Both owners were lost here. Reddit was never connected.</div>
+  <div class="land e"><b>Half-built</b><br>Facebook, Instagram and TikTok messages reach GoHighLevel since 12/9 (no real one yet), plus a TikTok comment reader. Both stop when one chat restarts.</div>
+  <div class="land k"><b>Read by nothing</b><br>Comments on our Facebook and Instagram posts, Google reviews, mail to our hello address, replies under our forum, Reddit and group posts.</div>
+</div>
+
+<!-- THE LOOP -->
+<h2 id="loop">The loop</h2>
+<p class="sec-lede">Four parts. Finds and replies both land on one list; the list texts you; you tap; their answer comes back around.</p>
+
+<svg class="loopfig" viewBox="0 0 320 332" role="img" aria-label="The loop: 1 Find and 4 Replies both feed 2 See, one list. 2 See leads to 3 Send. When they answer, 3 Send leads back to 4 Replies.">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0050C8"/></marker>
+  </defs>
+  <!-- arrows -->
+  <path d="M78,84 L118,128" stroke="#0050C8" stroke-width="2.2" fill="none" marker-end="url(#ah)"/>
+  <path d="M232,84 L202,128" stroke="#0050C8" stroke-width="2.2" fill="none" marker-end="url(#ah)"/>
+  <path d="M160,212 L160,246" stroke="#0050C8" stroke-width="2.2" fill="none" marker-end="url(#ah)"/>
+  <path d="M262,288 L292,288 L292,88" stroke="#0050C8" stroke-width="2.2" fill="none" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+  <text x="309" y="190" font-size="12" fill="#63636B" font-weight="600" text-anchor="middle" transform="rotate(-90 309 190)">they answer</text>
+  <text x="160" y="110" font-size="12" fill="#63636B" font-weight="600" text-anchor="middle">all land here</text>
+  <!-- 1 find -->
+  <rect x="4" y="6" width="146" height="76" rx="14" fill="#FFFFFF" stroke="#E3DCD0" stroke-width="1.5"/>
+  <text x="18" y="31" font-size="15" font-weight="700" fill="#0050C8">1 · FIND</text>
+  <text x="18" y="52" font-size="13" fill="#3A3A40">Forums, Reddit,</text>
+  <text x="18" y="70" font-size="13" fill="#3A3A40">our own accounts</text>
+  <!-- 4 replies -->
+  <rect x="170" y="6" width="146" height="76" rx="14" fill="#FFFFFF" stroke="#E3DCD0" stroke-width="1.5"/>
+  <text x="184" y="31" font-size="15" font-weight="700" fill="#0050C8">4 · REPLIES</text>
+  <text x="184" y="52" font-size="13" fill="#3A3A40">Every answer</text>
+  <text x="184" y="70" font-size="13" fill="#3A3A40">caught, texted</text>
+  <!-- 2 see -->
+  <rect x="50" y="130" width="220" height="80" rx="16" fill="#E8F1FE" stroke="#0070F3" stroke-width="2"/>
+  <text x="66" y="156" font-size="15" font-weight="700" fill="#09090B">2 · SEE</text>
+  <text x="66" y="177" font-size="13.5" fill="#09090B">One list, one number each</text>
+  <text x="66" y="196" font-size="13.5" fill="#09090B">+ a text to your phone</text>
+  <!-- 3 send -->
+  <rect x="50" y="248" width="212" height="78" rx="16" fill="#09090B"/>
+  <text x="66" y="274" font-size="15" font-weight="700" fill="#F5A623">3 · SEND</text>
+  <text x="66" y="295" font-size="13.5" fill="#FFFFFF">“Claude send 104”</text>
+  <text x="66" y="314" font-size="13.5" fill="#FFFFFF">or copy, paste, post</text>
+</svg>
+
+<!-- 1 FIND -->
+<section class="part" id="p-find">
+  <div class="ph"><span class="pn">1</span><div><h3>Find</h3><span class="pt">People we find, and people who find us</span></div></div>
+  <div class="pb">
+    <div class="row"><div class="k">What</div><div>The reviewed lead plan, unchanged. Plus everyone who reaches our own accounts: messages, comments, the website, email, calls. They count as finds too, the best kind.</div></div>
+    <div class="row"><div class="k">Where</div><div>All on the Mac mini, which is always on. Nothing on the laptop (it sleeps and travels). The net moves off the laptop, and only one Mac runs it, or every find arrives twice.</div></div>
+    <div class="row"><div class="k">How often</div><div>Our accounts' messages and website chat every 5 minutes. TikTok and YouTube comments every 15. Forums 3 times a day, the 6 AM pull, Reddit feeds hourly: as the plan says.</div></div>
+    <div class="row"><div class="k">In order</div><div>Week 1: only places you can answer today (our TikTok, Instagram, Facebook Page, email, the 5-group Facebook test), plus each trade forum the day its intro is posted. No new places until one week where every person got a same-day answer.</div></div>
+  </div>
+</section>
+
+<!-- 2 SEE -->
+<section class="part see" id="p-see">
+  <div class="ph"><span class="pn">2</span><div><h3>See</h3><span class="pt">One list, one number per person, a text to your phone</span></div></div>
+  <div class="pb">
+    <div class="row"><div class="k">Where</div><div>Your side of the Field Deck, in To do: <b>“People waiting on you”</b> on top (number, who, where, how old, which step, one button: Copy reply &amp; open · Send · Skip). <b>Messages</b> one tap down: every conversation, every channel. Until that ships, a small list on the Mac mini, and the texts carry everything.</div></div>
+    <div class="row"><div class="k">Each row</div><div>Where, the link, one line (never their copied post), Texas or California, score, the draft, the step, who owns it.</div></div>
+    <div class="row"><div class="k">Status</div><div>Found → answered by us → they replied → waiting on you → talk booked → closed. Agents set it; you never log anything.</div></div>
+    <div class="row"><div class="k">How long</div><div>A find leaves the list quietly 72 hours after it reaches you. Someone who wrote to us stays until answered. A conversation closes after 14 quiet days; we don't write again unless they do.</div></div>
+    <div class="row"><div class="k">Your phone</div><div><ul>
+      <li><b>Wrote or answered us:</b> their own text within 15 minutes, 7 AM–9 PM, never capped. The same person writing 3 times in 10 minutes is one text.</li>
+      <li><b>Finds:</b> two bundles, 8:15 and 2:45, best first, 5 at most each.</li>
+      <li><b>Hot find</b> (an owner, asking for a fix, in the U.S., under 6 hours old): alone, 3 a day at most.</li>
+      <li><b>Quiet 9 PM–7 AM:</b> held until 7.</li>
+      <li>Numbers only, from 100 up, shared with the email-reply texts. The draft is always its own bubble, so you can long-press and copy it.</li>
+    </ul></div></div>
+    <div class="row"><div class="k">Facebook groups</div><div>Their finds stay on the Facebook test page until you say otherwise (your 12/9 call).</div></div>
+
+    <div class="phone" aria-label="sample texts">
+      <div class="plabel">Someone wrote to us</div>
+      <div class="bub">Wrote to us · 104 · Instagram message · lash studio, CA (new). They said: “Does it work with Square?” Step 1 of 5: answer their question.<br><span class="cmd">Claude send 104 · Claude edit 104: … · Claude skip 104</span></div>
+      <div class="bub draft">Hi! Good question. Do you use Square for bookings too, or just payments? That decides how it fits. — Brandon</div>
+      <div class="bub me">Claude send 104</div>
+      <div class="bub">Sent to 104 (Instagram).</div>
+      <div class="plabel">A hot find</div>
+      <div class="bub">New find · 112 · plumber, Texas · trade forum, 3 h ago. Asking: how to catch calls while on a job. Public reply, signed. Texas: in writing only. Open the thread: <u>link</u></div>
+      <div class="bub draft">Been there. When you're under a sink, where do the calls go now: voicemail, or does someone pick up? — Brandon, SANO Systems</div>
+      <div class="plabel">The 2:45 bundle</div>
+      <div class="bub">New finds · 4, best first:<br>113 salon, CA · Reddit<br>114 auto shop, TX · Google help<br>115 HVAC, CA · forum<br>116 cleaner, TX · forum<br>Open each: <u>Field Deck link</u></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 SEND -->
+<section class="part" id="p-send">
+  <div class="ph"><span class="pn">3</span><div><h3>Send</h3><span class="pt">You tap. We never post in public for you.</span></div></div>
+  <div class="pb">
+    <div class="row"><div class="k">They wrote first</div><div>Messages, website chat, email: text <b>“Claude send 104”</b> and we send the draft. Email through the reply job you already use; messages through GoHighLevel's official route, after one real message proves it. “Claude edit 104: your words” sends yours instead.</div></div>
+    <div class="row"><div class="k">Public places</div><div>Forums, Reddit, groups, comments on other people's posts, and the first message after a TikTok comment: you post from the app. Long-press the draft, Copy, tap the link, paste, post (about 4 taps). We spot your post and mark it answered; if we can't see it, text “Claude posted 112” or the evening line asks.</div></div>
+    <div class="row"><div class="k">The path</div><div>Every text names the next step and drafts it: answer their question → one question about their numbers → the page for their trade → “Talk to our team” → a Field Deck card that says where they came from.</div></div>
+    <div class="row"><div class="k">Texas</div><div>In writing only; they book themselves. The send step refuses any Texas call, text or call invite.</div></div>
+    <div class="row"><div class="k">California</div><div>A yes in our rep's towns goes on the rep's list with the deck's 1-hour clock, for an in-person meeting. You get one line: “Handed to our California rep.”</div></div>
+    <div class="row"><div class="k">Drafts</div><div>Your plain voice, no prices, no “AI” in a first contact. Public replies signed “— Brandon, SANO Systems”.</div></div>
+    <div class="row"><div class="k">Your time</div><div>Two sittings in your desk times, 8:15–8:35 and 2:45–3:00: people first, then finds until time runs out. About 35 minutes a day plus 2–3 per person who writes (an estimate). Hard cap 45: past it, finds get cut, never people.</div></div>
+  </div>
+</section>
+
+<!-- 4 REPLIES -->
+<section class="part" id="p-replies">
+  <div class="ph"><span class="pn">4</span><div><h3>Replies</h3><span class="pt">Every answer caught, every time, never bundled</span></div></div>
+  <div class="pb">
+    <div class="row"><div class="k">Email</div><div>The reply job you already have, every 5 minutes, unchanged.</div></div>
+    <div class="row"><div class="k">Website</div><div>Forms, bookings, payments, demo-line calls: the deck alerts you already get.</div></div>
+    <div class="row"><div class="k">Messages</div><div>Facebook, Instagram, TikTok and website chat: GoHighLevel, read every 5 minutes by a Mac mini job (today it's a check that dies with one chat).</div></div>
+    <div class="row"><div class="k">Comments</div><div>On our TikTok and YouTube videos: our posting tool's official reader, every 15 minutes.</div></div>
+    <div class="row"><div class="k">Our posts</div><div>Under our forum and Reddit replies: each account we post from uses our alert inbox, so its “someone replied” emails get caught. The thread is also watched for 14 days after we post.</div></div>
+    <div class="row"><div class="k">Clocks</div><div><ul>
+      <li>Someone raised a hand: first answer within a working hour, never later than 1 working day.</li>
+      <li>They said yes or asked something: the next step the same day. Gone quiet: follow up on day 2, 5 and 12. “No” ends it.</li>
+      <li>A talk is booked: written confirmation the day before, the next step in writing the same day after, one rebook message after a no-show.</li>
+      <li>Anyone waiting more than 1 working day leads the next morning card as your #1.</li>
+    </ul></div></div>
+    <div class="phone" aria-label="sample reply texts">
+      <div class="plabel">They answered</div>
+      <div class="bub">They replied · 112 · plumber, TX · trade forum. They said: “Voicemail, and half never leave one.” Step 2 of 5: one question about their numbers.<br><span class="cmd">Open the thread: <u>link</u></span></div>
+      <div class="bub draft">That's the part that stings. Roughly how many calls a week go to voicemail when you're on a job? — Brandon, SANO Systems</div>
+      <div class="plabel">A California yes</div>
+      <div class="bub">Handed to our California rep · 118 · salon, CA said yes to meeting in person.</div>
+    </div>
+  </div>
+</section>
+
+<!-- A DAY -->
+<h2 id="day">A day in your life with it</h2>
+<p class="sec-lede">Weekdays, Pacific time. Amber dots are you.</p>
+<ol class="tl" aria-label="a day with the lead system">
+  <li><div class="when">7 AM</div><div class="what"><b>Overnight messages arrive</b><br>Anyone who wrote after 9 PM: their own text, held until now.</div></li>
+  <li><div class="when">8:10</div><div class="what"><b>Morning card</b><br>Anyone waiting more than a working day is your #1. A red line for any reader that went quiet, or any person who never got a number.</div></li>
+  <li class="you"><div class="when">8:15</div><div class="what"><b>Sitting 1, about 20 minutes</b><br>The first finds bundle. People first, then finds.</div></li>
+  <li><div class="when">All day<br><span class="mut" style="font-weight:500">7a–9p</span></div><div class="what"><b>Someone writes or answers</b><br>Their own text within 15 minutes, the draft in a second bubble. “Claude send 104” from anywhere, even at the doors. Hot finds, 3 a day at most.</div></li>
+  <li class="you"><div class="when">2:45</div><div class="what"><b>Sitting 2, about 15 minutes</b><br>The second bundle.</div></li>
+  <li><div class="when">5:15</div><div class="what"><b>One line in the evening text</b><br>Who's waiting on you, and whether every reader ran.</div></li>
+  <li class="q"><div class="when">9 PM</div><div class="what"><b>Quiet until 7</b><br>Nothing texts you.</div></li>
+  <li><div class="when">Friday</div><div class="what"><b>The weekly count</b><br>People answered the same day (target: all of them), the longest wait, replies posted against finds, owners who answered back, talks booked.</div></li>
+</ol>
+
+<div class="phone" aria-label="sample evening line">
+  <div class="plabel">The 5:15 line</div>
+  <div class="bub">Waiting on you: 3 · 104 lash studio, CA (today) · 112 plumber, TX (posted? we can't see it yet) · 101 email reply (2 days). Net read 1,800 posts, found 2. All readers ran.</div>
+  <div class="plabel">A clear day</div>
+  <div class="bub">Nobody waiting on you. All readers ran.</div>
+  <div class="plabel">A reader stops</div>
+  <div class="bub">🚨 TikTok comments haven't been read since 11:40 AM.</div>
+</div>
+
+<h3 style="margin-top:22px">Busy days and away mode</h3>
+<ul class="rulings">
+  <li><b>Busy day:</b> nothing changes. The evening line catches slips, and anyone waiting more than a working day leads the next morning card.</li>
+  <li><b>Away:</b> text “Claude away until Monday”. Finds become one text a day at 9 AM your time, 5 at most; finds older than 3 days drop. People who write still get same-day texts; California ones go to our rep for an in-person meeting.</li>
+  <li><b>Waiting 24 hours while you're away:</b> a short holding draft (“Traveling, back with you Monday. — Brandon”) that you send with “Claude send 104”. Never automatic. About 10 minutes a sitting, from your phone.</li>
+</ul>
+
+<!-- WHO OWNS -->
+<h2 id="owners">Who runs each part</h2>
+<p class="sec-lede">Our agents, each with the job that does the work.</p>
+<div class="card owners">
+  <div class="row"><div class="k">Finding</div><div>The listening net, a Mac mini job. Jeff (sales agent) decides what counts as a find and writes the drafts; Stacy (builder agent) keeps it running.</div></div>
+  <div class="row"><div class="k">Our accounts</div><div>The message and comment readers, Mac mini jobs. Stacy runs them; Jeff drafts.</div></div>
+  <div class="row"><div class="k">The list</div><div>Robin (chief-of-staff agent): the list, the numbers, the evening line, and the nightly check that compares every source with the list. It would have flagged each owner the morning after we found them.</div></div>
+  <div class="row"><div class="k">Texts</div><div>One door: the texter you already have (checks delivery, retries, holds while an approval text is open, keeps quiet hours). Robin sets the daily budget.</div></div>
+  <div class="row"><div class="k">Your answers</div><div>The text line runs send, edit, skip and posted. The number list lives on the Mac mini, so the 5 AM restart forgets nothing.</div></div>
+  <div class="row"><div class="k">Draft checks</div><div>Code guards, plus Harold (inspector agent) reads the first 20 drafts from each new channel, then a weekly sample. Marian (records agent) checks the list against the sources weekly.</div></div>
+  <div class="row"><div class="k">Our CA rep</div><div>California in-person meetings only. Never messages, comments or groups, never Texas, never signs as you. (Your 12/8 word: the Facebook groups are yours.)</div></div>
+</div>
+<div class="door"><b>Safety door.</b> A stranger's words first go through the locked reader we already have (it can't act), which turns them into a few short fields. Drafts are written only from those fields, then checked by code: no prices, links or phone numbers, Texas rules, “web app” wording. A text to you quotes one cleaned line at most; anything that reads like instructions comes as “held, open the link”.</div>
+<div class="door"><b>One contact per owner.</b> Before anything reaches you: the do-not-contact list, cold-email opt-outs, our client, people already on the Field Deck (added to their card, never a duplicate), the closed list, anyone contacted in the last 90 days. A match never reaches you. If cold email is already writing to that owner, it pauses.</div>
+
+<!-- BY HAND -->
+<h2 id="by-hand">What no program can read, and the by-hand step</h2>
+<div class="lands two">
+  <div class="land e"><b>Other people's Facebook groups</b><br>Meta removed that access in 2024, and scripting Facebook would risk your personal account, which runs the Page.<span class="hand">By hand: if Meta emails the Page's notifications, we catch them. If not, the evening line names the open group threads and you look at the Page's notifications (about 2 minutes).</span></div>
+  <div class="land e"><b>Comments on our Facebook and Instagram posts</b><br>GoHighLevel only sees the posts it published.<span class="hand">By hand: a 2-minute look on your daily list, until our own Meta app is on (Later).</span></div>
+  <div class="land e"><b>X messages and Threads mentions</b><br>X messages are fully encrypted from 1/1/2027; Threads has no way in.<span class="hand">By hand: the Monday round, about 2 minutes.</span></div>
+  <div class="land k"><b>Google listing messages</b><br>Its chat ended 7/31/2024 and its Q&amp;A 11/3/2025. Calls already ring the demo line, which texts you.<span class="hand">Nothing by hand. Reviews come later, through GoHighLevel.</span></div>
+  <div class="land r"><b>Once, now: the Page's 20+ unread notifications</b><br>Including a message about a month old that nobody opened. GoHighLevel didn't bring in old messages.<span class="hand">By hand, once, about 10 minutes. Each person who wrote becomes a row.</span></div>
+</div>
+
+<!-- FAILS -->
+<h2 id="fails">The 3 ways it fails, and the guard for each</h2>
+<ol class="steps fail">
+  <li><div class="t">A reader dies quietly and it looks like “no leads”</div>A chat timer, a sleeping laptop, an expired login (the Facebook and Instagram posting logins ran out 12/1; those posts have failed since). The TikTok reader has an unofficial fallback; GoHighLevel hasn't shown one real message yet.<span class="g"><b>Guard:</b> every reader is a Mac mini job that logs each run. A missed run texts 🚨. The evening line says “read 1,800, found 0”, so a quiet day looks different from a dead one.</span></li>
+  <li><div class="t">Found, but never answered</div>Exactly what happened to both owners. No SANO forum or Reddit accounts exist yet, and the first forum intro has been on hold since 11/4.<span class="g"><b>Guard:</b> text finds only from places you can answer today. Anyone waiting more than a working day becomes your #1. Day 10: if under half the finds got posted, fix posting before adding places. Finds expire after 72 hours, so the list stays short.</span></li>
+  <li><div class="t">Too many texts, so you tune them out</div>The daily texts got “no report” every weekday from 10/23 to 11/19. A wrong number could also answer the wrong person.<span class="g"><b>Guard:</b> two lanes: people always, finds bundled and capped. One texter, one numbering, quiet hours. If under half the finds get answered 3 days running, we raise the score bar instead of adding texts.</span></li>
+</ol>
+
+<!-- WHERE THEY DIFFERED -->
+<h2 id="picks">Where the designers differed, and our pick</h2>
+<ul class="picks">
+  <li><b>Where you work it:</b> To do on your Field Deck side, “People waiting on you” on top, Messages one tap down.<span class="why">To do already holds every action and is the only tab with a badge; Messages is still there. A Mac mini list runs it until then.</span></li>
+  <li><b>Find texts:</b> two bundles at 8:15 and 2:45, plus up to 3 hot ones alone, not “combine whatever arrives within 10 minutes”.<span class="why">Finds arrive when you sit down to answer them, not at random. The 10-minute merge stays for one person writing several times.</span></li>
+  <li><b>Numbers:</b> one numbering for everything, shared with the email-reply texts, starting at 100.<span class="why">One list means one number per person; starting at 100 lets the email numbers open today finish without a clash.</span></li>
+  <li><b>How long a find stays:</b> 72 hours, not 7 days.<span class="why">A short list is one you never learn to skip; it matches the 3-day drop in away mode.</span></li>
+  <li><b>Our California rep:</b> in-person California meetings only.<span class="why">Your 12/8 word: the Facebook groups are yours. The group check is your 2-minute look.</span></li>
+  <li><b>Morning #1:</b> after 1 working day of waiting, not 2.<span class="why">It matches the first-answer clock: never later than one working day.</span></li>
+</ul>
+
+<!-- BUILD ORDER -->
+<h2 id="build">Build order</h2>
+<div class="bo">
+  <div class="bh"><span class="tag">Ready to show by Fri 12/11</span><span class="gd">all on the Mac mini, about 2 days of agent work, no Field Deck release</span></div>
+  <ol class="steps">
+    <li><div class="t">The people list and one numbering</div>On the Mac mini, from 100 up.</li>
+    <li><div class="t">The message and comment readers as always-on jobs</div>Off the chat timer, texting through the one door.</li>
+    <li><div class="t">The net's finds into the list and the texts</div>Bundles and hot ones, from places you can answer. The laptop's daily run continues until it moves.</li>
+    <li><div class="t">“Claude send / edit / skip / posted 104”</div>In the text line. Messages through GoHighLevel after one real message proves it.</li>
+    <li><div class="t">The 5:15 line, the 🚨 watchdog, the nightly check, the morning #1</div></li>
+    <li><div class="t">The two lost owners as the first test rows</div></li>
+  </ol>
+</div>
+<div class="bo">
+  <div class="bh"><span class="tag">Week of 12/14</span></div>
+  <ul class="rulings" style="margin-top:0">
+    <li><b>The Field Deck part:</b> “People waiting on you” on top of To do, Messages one tap down, the Copy-and-open button. Rows move over from the Mac mini. Your iPhone signs up for deck pings (it never has).</li>
+    <li><b>The net moves to the Mac mini.</b> It must re-run the 24 past runs and catch both known owners.</li>
+    <li><b>The alert inbox:</b> replies under our posts, our accounts' notices, mail to our hello address. Approved senders only.</li>
+    <li><b>California yeses from messages and chat</b> go to our rep, not just email ones.</li>
+    <li><b>Away mode,</b> proven before your next trip.</li>
+  </ul>
+</div>
+<div class="bo">
+  <div class="bh"><span class="tag">Later</span></div>
+  <ul class="rulings" style="margin-top:0">
+    <li>Our own Meta app, for comments on our Facebook and Instagram posts (about 20 minutes of your taps).</li>
+    <li>The Google listing connected to GoHighLevel, for reviews (about 10 minutes of your taps).</li>
+    <li>The new accounts: F5Bot, a SANO Reddit account, the forum accounts.</li>
+    <li>Reading X mentions (pennies a month; you said wait on 12/9).</li>
+    <li>New find places (Reddit feeds, alerts), only after a week where every person got a same-day answer.</li>
+    <li>A weekly count page.</li>
+  </ul>
+</div>
+
+<!-- NEEDS YOUR YES -->
+<h2 id="yes">Needs your yes</h2>
+<p class="sec-lede">Only what Friday's part needs, plus one call on the old threads.</p>
+<ol class="oklist">
+  <li><b>Build Friday's part.</b> About 2 days of agent work on the Mac mini, ready to show Fri 12/11. Nothing switches on until you've seen it.</li>
+  <li><b>Switch it on, after you've seen it.</b> One yes that names everything it changes: the text line (send, edit, skip, posted for messages), the 5:15 evening text (one new line), the morning card (the #1 rule), and the email-reply texts (numbers from the shared list).</li>
+  <li><b>The two old owner threads</b> (a contractor 11/4, a plumber 11/16, never answered): answer them late, or let them go. If you answer, the held forum intro goes up first.</li>
+</ol>
+
+<div class="brought">
+  <div><b>What each designer brought.</b></div>
+  <div><b>A seasoned operator:</b> keep people who wrote to us apart from finds; the never-slip clocks; your minutes and the weekly count.</div>
+  <div><b>Our builder:</b> what runs today, what each platform allows, the safety door, the Mac mini jobs and the build order.</div>
+  <div><b>Your chief of staff:</b> the texts and their wording, one number per person, the evening line, the nightly check, who runs each part, away mode.</div>
+</div>
+
+<footer>Internal design by SANO Systems · not indexed · no SANO prices on this page · combined 12/9/2026 from three independent designs · nothing built or switched on</footer>
+</div>
+</body>
+</html>
