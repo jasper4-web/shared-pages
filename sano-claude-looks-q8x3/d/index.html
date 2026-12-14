@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>D · Chat + tracker</title>
+<link rel="stylesheet" href="../v4-look.css"><link rel="stylesheet" href="../shared.css">
+<style>
+/* D · CHAT + TRACKER (Jasper's pick 12/13, "a nice mixture" of A and B): B's own full-screen chat per card, with A's step
+   tracker PINNED under the name (ticks, "2 of 5 done", the live step). When Claude needs his OK, the exact email + Yes / No
+   pin there too. Inbox = B's Claude list in Messages, grouped like A's board: Needs you · Working · In line · Done.
+   No time estimates; no steps until Claude's plan exists (the tracker shows the job label only).
+   Built from B · TEXT THREAD: like iMessage. Every card has its own full-screen conversation with Claude: bubbles, + to attach,
+   Claude's steps arrive as small grey lines, the email to approve arrives as a bubble with Send it / Don't send.
+   Inbox = a "Claude" list inside his Messages tab, one row per conversation. */
+body{background:#000}
+#page{position:fixed;left:0;right:0;top:var(--sbH);bottom:0;overflow:hidden;background:var(--v4-bg);padding:0 16px;transform-origin:50% 0;transition:transform .55s var(--v4-smooth),border-radius .55s}
+body.sheeted #page{transform:translateY(10px) scale(.94);border-radius:14px}
+.nav{display:flex;align-items:center;gap:4px;height:52px;margin:0 -10px 0 4px}
+.nav .v4-when{flex:1}
+.sh{position:fixed;left:0;right:0;bottom:0;top:100px;max-width:560px;margin:0 auto;background:var(--v4-bg);border-radius:14px 14px 0 0;z-index:81;
+  transform:translateY(104%);transition:transform .6s var(--v4-spring);display:flex;flex-direction:column;box-shadow:0 -2px 24px rgba(0,0,0,.12)}
+.sh.open{transform:none}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .35s;z-index:80}
+.scrim.open{opacity:1;pointer-events:auto}
+.shin{flex:1;min-height:0;overflow-y:auto;padding:0 16px 40px}
+/* the card's Claude spot: a conversation row, like a Messages preview */
+.trow{display:flex!important;align-items:center;gap:12px;width:calc(100% + 32px);margin:12px -16px -13px;padding:11px 16px 12px!important;border-top:.5px solid var(--v4-sep);text-align:left}
+.trow:active{background:var(--v4-press)}
+.trow .clav{width:38px;height:38px}
+.trow .g{flex:1;min-width:0}
+.trow .n{font-size:16px;font-weight:600;display:flex;align-items:center;gap:6px}
+.trow .p{font-size:15px;color:var(--v4-mut);line-height:1.3;margin-top:1px}
+.trow .bub{width:34px;height:34px;border-radius:50%;background:var(--v4-tint);color:#fff;display:grid;place-items:center;flex:none}
+.v4-hrow.done .v4-t{color:var(--v4-mut);text-decoration:line-through}
+
+/* the conversation (full screen, slides in from the right like Messages) */
+#th{position:fixed;inset:0;z-index:120;background:#fff;transform:translateX(102%);transition:transform .45s var(--v4-smooth);display:flex;flex-direction:column;box-shadow:-10px 0 30px rgba(0,0,0,.1)}
+#th.open{transform:none}
+.thh{flex:none;padding-top:var(--sbH);background:rgba(249,249,249,.94);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 .5px 0 var(--v4-sep);position:relative;z-index:3}
+.thn{display:flex;align-items:flex-start;padding:2px 8px 8px}
+.thb{display:flex!important;align-items:center;gap:0;color:var(--v4-tint)!important;font-size:17px;min-height:44px;min-width:84px;padding:0 4px!important}
+.thw{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.thav{position:relative;width:52px;height:52px}
+.thav .clav{width:52px;height:52px}
+.thav .hattile{position:absolute;right:-6px;bottom:-4px;box-shadow:0 0 0 2.5px #F9F9F9}
+.thname{font-size:13px;font-weight:600;color:var(--v4-label);display:flex;align-items:center;gap:1px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.thsub{font-size:12px;color:var(--v4-mut)}
+.thr{min-width:84px}
+.live{display:flex;align-items:center;gap:8px;padding:8px 14px 9px;font-size:13px;font-weight:600;border-top:.5px solid var(--v4-sep);--tone:var(--cl);color:var(--tone);background:rgba(255,255,255,.6)}
+.live.wait{--tone:var(--v4-label2)}.live.you{--tone:var(--v4-orange)}.live.done{--tone:var(--v4-green)}
+.live .g{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live .g span{font-weight:500;color:var(--v4-mut)}
+.live .stp{min-height:44px;margin:-7px 0;padding:0 10px!important;border-radius:15px;background:var(--v4-fill)!important;color:var(--v4-red)!important;font-size:13px;font-weight:600;display:flex!important;align-items:center;gap:4px}
+.live .bar{position:absolute;left:0;bottom:-1px;height:2px;background:var(--cl);transition:width .8s var(--v4-smooth)}
+.thbody{flex:1;min-height:0;overflow-y:auto;padding:10px 12px 18px;display:flex;flex-direction:column;gap:3px}
+.thbody::-webkit-scrollbar{display:none}
+.thbody>*{flex-shrink:0}
+.about{align-self:center;display:flex;align-items:center;gap:10px;background:var(--v4-bg);border-radius:14px;padding:10px 14px;margin:6px 0 10px;max-width:94%}
+.about .g{font-size:13px;color:var(--v4-label2);line-height:1.35}
+.about .g b{display:block;font-size:15px;color:var(--v4-label);font-weight:600}
+.tday{text-align:center;font-size:12px;color:var(--v4-mut);margin:8px 0 6px;font-weight:500}
+.tday b{font-weight:600}
+.b{max-width:78%;padding:8px 13px;border-radius:19px;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+.b.them{align-self:flex-start;background:#E9E9EB;color:#000}
+.b.us{align-self:flex-end;background:var(--v4-tint);color:#fff}
+.b.them.tail{border-bottom-left-radius:6px}.b.us.tail{border-bottom-right-radius:6px}
+.gap{height:8px}
+.pgrid{align-self:flex-end;display:grid;grid-template-columns:1fr 1fr;gap:2px;width:228px;border-radius:19px;overflow:hidden}
+.pgrid img{width:113px!important;height:113px!important;border-radius:0!important}
+.vb{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px}
+.vb .pl{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center}
+.vb .pl svg{fill:#fff;stroke:none}
+.vb .wv{display:flex;align-items:center;gap:2px;height:22px}
+.vb .wv i{width:3px;border-radius:2px;background:#fff}
+.vb .wv i.dim{opacity:.5}
+.vb .ln{font-size:15px;font-variant-numeric:tabular-nums}
+.vtr{align-self:flex-end;font-size:13px;color:var(--v4-mut);max-width:70%;text-align:right;margin:1px 6px 2px}
+.dl{align-self:flex-end;font-size:12px;color:var(--v4-mut);font-weight:500;margin:1px 6px 4px}
+.sys{align-self:center;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--v4-mut);margin:5px 0;text-align:center;max-width:90%}
+.sys svg{flex:none}
+.sys.ok{color:var(--v4-green)}.sys.ok b{color:var(--v4-label2);font-weight:600}
+.typing{align-self:flex-start;background:#E9E9EB;border-radius:19px;border-bottom-left-radius:6px;padding:12px 15px}
+.tcap{align-self:flex-start;font-size:13px;color:var(--cl);font-weight:600;margin:3px 0 0 6px;display:flex;align-items:center;gap:6px}
+/* the approval bubble */
+.okb{align-self:flex-start;width:88%;max-width:340px;border-radius:19px;border-bottom-left-radius:6px;background:#fff;box-shadow:0 0 0 1px #E5E5EA,0 4px 14px rgba(0,0,0,.06);overflow:hidden}
+.okb .hd{display:flex;align-items:center;gap:8px;background:var(--v4-orangeT);color:var(--v4-orange);font-size:13px;font-weight:700;padding:9px 14px;text-transform:uppercase;letter-spacing:.02em}
+.okb .q{font-size:17px;font-weight:600;padding:12px 14px 4px;line-height:1.3}
+.okb .mr{display:flex;gap:8px;padding:6px 14px;font-size:15px;line-height:1.35;border-bottom:.5px solid var(--v4-sep)}
+.okb .mr span{width:58px;flex:none;color:var(--v4-mut)}
+.okb .mr b{font-weight:600;overflow-wrap:anywhere}
+.okb .mb{padding:10px 14px 6px;font-size:15px;line-height:1.4;white-space:pre-line}
+.okb .fl{display:flex;gap:6px;flex-wrap:wrap;padding:4px 14px 10px}
+.fchip{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--v4-label2);background:var(--v4-fill);border-radius:8px;padding:5px 9px}
+.okb .why{font-size:13px;color:var(--v4-label2);padding:0 14px 12px;line-height:1.4}
+.okb .why b{font-weight:600}
+.okb .btns{display:grid;grid-template-columns:1fr 1fr;border-top:.5px solid var(--v4-sep)}
+.okb .btns button{min-height:50px;font-size:17px!important;text-align:center!important;color:var(--v4-tint)!important;display:flex!important;align-items:center;justify-content:center}
+.okb .btns button+button{border-left:.5px solid var(--v4-sep);font-weight:700}
+.okb .btns button:active{background:var(--v4-press)}
+.okends{align-self:flex-start;font-size:12px;color:var(--v4-mut);margin:4px 0 0 8px}
+.sumb{align-self:flex-start;background:#E9E9EB;border-radius:19px;padding:12px 14px;min-width:240px}
+.sumb .k{font-size:13px;color:var(--v4-label2)}
+.sumb .big{font:700 30px/1.1 var(--v4-round);font-variant-numeric:tabular-nums;margin:2px 0 6px}
+.sumb .r{display:flex;justify-content:space-between;gap:14px;font-size:15px;padding:3px 0}
+.sumb .r b{font-weight:600;font-variant-numeric:tabular-nums}
+.doc{align-self:flex-start;display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:10px 14px 10px 10px;box-shadow:0 0 0 1px #E5E5EA;min-width:240px}
+.doc .pi{width:32px;height:40px;border-radius:5px;background:#fff;box-shadow:0 0 0 1px var(--v4-gray3);position:relative;flex:none}
+.doc .pi::after{content:"PDF";position:absolute;left:-3px;bottom:5px;background:#E5352B;color:#fff;font:700 9px/1 var(--v4-font);padding:2px 3px;border-radius:2px}
+.doc .pi::before{content:"";position:absolute;left:6px;right:6px;top:7px;height:14px;background:repeating-linear-gradient(#D1D1D6 0 2px,transparent 2px 5px)}
+.doc b{display:block;font-size:15px;font-weight:600}.doc span{font-size:13px;color:var(--v4-mut)}
+/* the composer */
+.comp{flex:none;background:rgba(249,249,249,.96);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);padding:8px 10px 30px;position:relative;z-index:5}
+.qr{display:flex;gap:8px;justify-content:flex-end;padding:0 0 10px;flex-wrap:wrap}
+.qr button{min-height:44px;padding:0 15px!important;border-radius:20px;font-size:15px;font-weight:600;display:flex!important;align-items:center;gap:6px;background:#fff!important;color:var(--v4-tint)!important;box-shadow:0 0 0 1px var(--v4-tintDot)}
+.qr button.pri{background:var(--v4-tint)!important;color:#fff!important;box-shadow:none}
+.crow{display:flex;align-items:flex-end;gap:8px}
+.plus{width:44px;height:44px;margin:-4px;display:grid;place-items:center;flex:none}
+.plus .pc{width:36px;height:36px;border-radius:50%;background:#E9E9EB;color:#6b6b70;display:grid;place-items:center;transition:transform .3s var(--v4-pop),background-color .2s}
+.plus.on .pc{transform:rotate(45deg);background:#D1D1D6}
+.fld{flex:1;min-width:0;border:1px solid #C7C7CC;border-radius:19px;background:#fff;padding:6px 6px 6px 12px}
+.fld .atts{display:flex;gap:6px;padding:2px 0 8px;overflow-x:auto}
+.fld .atts img{border-radius:10px!important}
+.fld .vch{display:flex;align-items:center;gap:6px;height:56px;padding:0 10px;border-radius:10px;background:#FFF3E0;color:var(--v4-orange);font-size:13px;font-weight:700;flex:none}
+.fld .tl{display:flex;align-items:flex-end;gap:6px}
+.fld .tx{flex:1;min-width:0;font-size:17px;line-height:22px;padding:1px 0;min-height:24px}
+.fld .tx .ph{color:var(--v4-gray)}
+.fld .tx .caret{display:inline-block;width:2px;height:20px;background:var(--v4-tintDot);vertical-align:-4px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.snd{width:44px;height:44px;margin:-7px -7px -7px -7px;display:grid;place-items:center;flex:none}
+.snd .sc{width:30px;height:30px;border-radius:50%;background:var(--v4-tint);color:#fff;display:grid;place-items:center}
+.snd.mic{width:30px;height:30px;margin:0;color:var(--v4-gray)}
+/* the + menu (like Messages: a list over a blur) */
+.pmenu{position:absolute;inset:0;z-index:4;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(9px) saturate(140%);backdrop-filter:blur(9px) saturate(140%);opacity:0;pointer-events:none;transition:opacity .25s}
+.pmenu.on{opacity:1;pointer-events:auto}
+.plist{position:absolute;left:14px;bottom:172px;display:flex;flex-direction:column;gap:6px;transform-origin:0 100%;transform:scale(.6);opacity:0;transition:transform .45s var(--v4-spring),opacity .2s}
+.pmenu.on .plist{transform:none;opacity:1}
+.pit{display:flex!important;align-items:center;gap:14px;min-height:52px;padding:0 10px 0 2px!important;font-size:19px;font-weight:500;color:var(--v4-label)}
+.pit .ti{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+.pit small{display:block;font-size:13px;font-weight:400;color:var(--v4-mut);margin-top:1px}
+.t-ph{background:conic-gradient(from 200deg,#FF9500,#FFCC00,#34C759,#32ADE6,#5856D6,#FF2D55,#FF9500)}
+.t-ph svg{background:rgba(255,255,255,.92);color:#333;border-radius:7px;padding:3px;width:26px!important;height:26px!important}
+.t-cam{background:#8E8E93}.t-file{background:#0A84FF}.t-voice{background:#FF9500}.t-link{background:#30B158}
+
+/* the Messages tab with Claude (moment 6) */
+#msgs{position:fixed;left:0;right:0;top:var(--sbH);bottom:0;overflow-y:auto;background:var(--v4-bg);padding:0 16px 140px;z-index:50;display:none}
+#msgs.on{display:block}
+#msgs .v4-x-sw button .cl{background:var(--cl)}
+.sug{display:flex;gap:10px;background:var(--v4-card);border-radius:var(--v4-r);padding:12px 14px;margin-top:12px;box-shadow:0 0 0 1.5px #C9C8F3}
+.sug .g{flex:1;min-width:0;font-size:15px;line-height:1.35;color:var(--v4-label)}
+.sug .g small{display:block;font-size:13px;color:var(--v4-mut);margin-bottom:2px;font-weight:600}
+.sug .sb2{display:flex;gap:8px;margin-top:10px}
+.sug .sb2 button{flex:1;min-height:40px;border-radius:12px;font-size:15px;font-weight:600;text-align:center!important;justify-content:center;display:flex!important;align-items:center}
+.sug .mv{background:var(--cl)!important;color:#fff!important}
+.sug .kp{background:var(--clT)!important;color:var(--clD)!important}
+.cav{position:relative;width:48px;height:48px;flex:none;margin:2px 12px 0 0}
+.cav .hattile{width:48px!important;height:48px!important;border-radius:50%!important}
+.cav .hattile svg{width:24px!important;height:24px!important}
+.cav .mk{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.cav .mk .clav{width:22px;height:22px}
+.cav.gen .clav.big{width:48px;height:48px}
+.cav img{width:48px!important;height:48px!important;border-radius:50%!important}
+@media (max-width:380px){#msgs .v4-x-sw button{font-size:14px;gap:4px;letter-spacing:-.02em}}
+.lw{font-weight:600}
+.lw.good{color:var(--v4-green)}.lw.due{color:var(--v4-orange)}.lw.wait{color:var(--v4-label2)}.lw.late{color:var(--v4-red)}.lw.new{color:var(--clD)}
+.toast{position:fixed;left:16px;right:16px;bottom:96px;z-index:150;background:var(--v4-toast);color:#fff;border-radius:18px;padding:4px 6px 4px 16px;font-size:15px;display:flex;align-items:center;gap:10px;min-height:52px;opacity:0;transform:translateY(12px);transition:opacity .2s,transform .45s var(--v4-spring);pointer-events:none}
+.toast.show{opacity:1;transform:none;pointer-events:auto}
+.toast span{flex:1}.toast button{color:var(--v4-toastBtn)!important;font-weight:600;min-height:44px;padding:0 10px!important;font-size:17px!important}
+
+/* ── D: the pinned tracker (A's step list inside B's chat) ── */
+.thav{width:42px;height:42px}.thav .clav{width:42px!important;height:42px!important}
+.thav .hattile{width:20px!important;height:20px!important}
+.thn{padding:0 8px 6px}
+.pin{flex:none;position:relative;z-index:2;background:#fff;border-bottom:.5px solid var(--v4-sep);box-shadow:0 8px 18px rgba(0,0,0,.05);
+  --tone:var(--cl);max-height:calc(100dvh - 210px);overflow-y:auto;overscroll-behavior:contain}
+.pin:empty{display:none}
+.pin.wait{--tone:#8E8E93}.pin.you{--tone:#FF9500}.pin.done{--tone:#34C759}
+.pinh{display:flex;align-items:center;gap:10px;padding:9px 14px 8px;min-height:52px;cursor:pointer}
+.pinh .pi{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--tone);color:#fff}
+.pin.run .pinh .pi{background:var(--clT);color:var(--cl)}
+.pinh .pl{flex:1;min-width:0}
+.pinh .pl b{display:block;font-size:15px;font-weight:600;line-height:1.25;color:var(--v4-label)}
+.pin.you .pinh .pl b{color:var(--v4-orange)}.pin.done .pinh .pl b{color:var(--v4-green)}
+.pinh .pl span{display:block;font-size:13px;color:var(--v4-mut);margin-top:1px;line-height:1.3}
+.pin.run .pinh .pl span{color:var(--clD);font-weight:600}
+.pinh .cnt{font-size:13px;font-weight:600;color:var(--v4-label2);white-space:nowrap}
+.pinh .chv{color:var(--v4-chevc);display:grid;place-items:center;width:20px}
+.pinh .stp{min-height:44px;margin:-8px -4px -8px 0;padding:0 12px!important;border-radius:22px;color:var(--v4-red)!important;font-size:15px;font-weight:600;display:flex!important;align-items:center;gap:4px}
+.pin .segs{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:0 14px 10px}
+.pin .segs i{height:5px;border-radius:3px;background:var(--v4-fill)}
+.pin .segs i.on{background:var(--tone)}
+.pin .segs i.now{background:linear-gradient(90deg,var(--tone) 0 45%,var(--v4-fill) 45%);background-size:200% 100%;animation:fill 1.4s linear infinite}
+@keyframes fill{from{background-position:100% 0}to{background-position:0 0}}
+.psteps{padding:0 14px 10px;display:grid;gap:2px}
+.ps{display:flex;align-items:center;gap:10px;min-height:30px;font-size:15px;line-height:1.3;color:var(--v4-label)}
+.ps .d{width:20px;height:20px;border-radius:50%;flex:none;display:grid;place-items:center;border:2px solid var(--v4-gray3);color:#fff}
+.ps.ok .d{background:var(--v4-greenDot);border-color:var(--v4-greenDot)}
+.ps.now .d{border-color:var(--cl);color:var(--cl)}.ps.now .d .spin{width:11px;height:11px;border-width:2px}
+.ps.lk .d{border-color:#FF9500;color:#FF9500}
+.ps.now>span{font-weight:600}
+.ps.todo>span,.ps.lk>span{color:var(--v4-mut)}
+.ps em{font-style:normal;font-size:13px;color:var(--v4-mut);margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.psum{display:flex;align-items:center;gap:10px;margin:0 14px 10px;padding:9px 12px;border-radius:12px;background:var(--v4-greenT);font-size:15px;color:var(--v4-green);font-weight:600}
+.psum .d{width:20px;height:20px;border-radius:50%;background:var(--v4-greenDot);color:#fff;display:grid;place-items:center;flex:none}
+.psum span{flex:1}.psum small{font-weight:500;color:#3d6b48;font-size:13px}
+.pok{margin:0 14px 12px;border-radius:14px;box-shadow:0 0 0 2px #FFB340;overflow:hidden}
+.pq{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;font-size:17px;font-weight:600}
+.pq svg{color:var(--v4-orange)}
+.pmail{margin:0 12px;padding:6px 10px 8px;border-radius:10px;background:var(--v4-bg);font-size:15px;line-height:1.4;max-height:max(96px,calc(100dvh - 590px));overflow-y:auto}
+.pmail .mr{display:flex;gap:8px;padding:4px 0;border-bottom:.5px solid var(--v4-sep)}
+.pmail .mr span{width:58px;flex:none;color:var(--v4-mut)}
+.pmail .mr b{font-weight:600;overflow-wrap:anywhere}
+.pmail .mb{white-space:pre-line;padding-top:6px}
+.pmail .fl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pmail .fchip{background:#fff}
+.pwhy{font-size:13px;line-height:1.4;color:var(--v4-label2);padding:8px 12px 0}
+.pwhy b{font-weight:600}
+.pyn{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;padding:10px 12px 4px}
+.pyn button{min-height:46px;border-radius:13px;font-size:17px!important;font-weight:600;text-align:center!important;display:flex!important;align-items:center;justify-content:center;gap:6px}
+.pyn .no{background:var(--v4-fill)!important;color:var(--v4-label)!important}
+.pyn .yes{background:var(--v4-tint)!important;color:#fff!important}
+.pends{font-size:12px;color:var(--v4-mut);text-align:center;padding:2px 12px 10px}
+/* D inbox: B's list, grouped like A's board */
+.dgh{display:flex;justify-content:space-between;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.02em;color:var(--v4-mut);margin:20px 4px 7px}
+.dgh.you{color:var(--v4-orange)}
+.dg+.dgh{margin-top:22px}
+.dg{margin:0 -16px;background:var(--v4-card);border-top:.5px solid var(--v4-sep);border-bottom:.5px solid var(--v4-sep)}
+.mbar{display:grid;gap:3px;margin-top:7px;max-width:150px}
+.mbar i{height:4px;border-radius:2px;background:var(--v4-fill)}
+.mbar.due i.on{background:#FF9500}.mbar.run i.on{background:var(--cl)}.mbar.good i.on{background:var(--v4-greenDot)}.mbar.late i.on{background:var(--v4-redDot)}
+.mbar.run i.now{background:linear-gradient(90deg,var(--cl) 0 45%,var(--v4-fill) 45%);background-size:200% 100%;animation:fill 1.4s linear infinite}
+.lw.run{color:var(--clD)}
+.mvb{display:flex;gap:8px;margin-top:9px}
+.mvb button{min-height:44px;padding:0 14px!important;border-radius:22px;font-size:15px;font-weight:600;display:flex!important;align-items:center;gap:5px}
+.mvb .mv{background:var(--cl)!important;color:#fff!important}.mvb .kp{background:var(--clT)!important;color:var(--clD)!important}
+.rsmb{display:inline-flex!important;align-items:center;gap:5px;margin-top:9px;min-height:44px;padding:0 14px!important;border-radius:22px;background:var(--v4-redT)!important;color:var(--v4-red)!important;font-size:15px;font-weight:600}
+</style></head>
+<body class="v4-on">
+<div id="sbw"></div>
+<main id="page" class="v4"></main>
+<div id="msgs" class="v4" aria-label="Messages"></div>
+<div id="tabw"></div>
+<div class="v4-layer">
+  <div class="scrim" id="scrim1"></div>
+  <section class="sh" id="hat" aria-label="Money hat"><div class="v4-grabzone"><div class="v4-grab"></div></div><div class="shin" id="hatIn"></div></section>
+</div>
+<section id="th" class="v4" aria-label="Conversation with Claude">
+  <header class="thh" id="thh"></header>
+  <div class="pin" id="pin" aria-live="polite"></div>
+  <div class="thbody" id="tb"></div>
+  <div class="comp" id="comp"></div>
+  <div class="pmenu" id="pm"><div class="plist">
+    <button type="button" class="pit"><span class="ti t-cam">__cam__</span>Camera</button>
+    <button type="button" class="pit" id="pPhotos"><span class="ti t-ph">__img__</span><span>Photos<small>4 picked</small></span></button>
+    <button type="button" class="pit"><span class="ti t-file">__file__</span>File</button>
+    <button type="button" class="pit"><span class="ti t-voice">__mic__</span>Voice note</button>
+    <button type="button" class="pit"><span class="ti t-link">__link__</span>Link</button>
+  </div></div>
+</section>
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button type="button" id="toastB">Undo</button></div>
+<div class="homebar"></div>
+<script src="../shared.js"></script>
+<script>
+(function(){
+var ic=M.ic,D=M.D,esc=M.esc,$=function(id){return document.getElementById(id);};
+$("sbw").innerHTML=M.statusBar("4:08");
+var pm=$("pm");pm.innerHTML=pm.innerHTML.replace("__cam__",ic("cam",22)).replace("__img__",ic("image",18)).replace("__file__",ic("folder",22)).replace("__mic__",ic("mic",22)).replace("__link__",ic("link",20));
+var S={done:false};
+function tabs(on){$("tabw").innerHTML=M.tabBar(on,{todo:3,msgs:{n:2,cl:1}});$("tabs").classList.add("cl-b");
+  $("tabs").querySelector('[data-tab="msgs"]').onclick=function(){M.go(6);};$("tabs").querySelector('[data-tab="todo"]').onclick=function(){M.go(1);};}
+
+function page(){
+  var hats=[["Decider","flag","good","All good"],["Rep","pin","good","All good"],["Clients","star","due","Due today"],["Marketing","mega","good","All good"],["Money","money","late","Late"],["Payroll","pay","good","All good"],["Papers","paper","good","All good"],["Machines","mac","good","All good"]];
+  $("page").innerHTML='<div class="nav"><span class="v4-when">'+D.day+' · 4:08 PM</span><button type="button" class="v4-iconbtn" aria-label="Settings"><span>'+ic("gear",20)+'</span></button></div>'+
+    '<div class="v4-lt"><h1 class="v4-h1">To do</h1><p class="v4-answer"><b>3 things for you today.</b> Money hat is late.</p></div>'+
+    '<div class="v4-hcard"><div class="v4-hc-head v4-t-you">'+ic("grid",18)+'<span>Your 8 hats</span><span class="v4-hc-r">as of 4:08 PM</span></div><div class="v4-hc-val">1 late · 1 due today</div><div class="v4-hatgrid">'+
+    hats.map(function(h){return '<button type="button" class="v4-hat v4-h-'+h[2]+'"><span class="v4-dot">'+ic(h[1],22)+'<span class="v4-badge"></span></span><span class="v4-nm">'+h[0]+'</span><span class="v4-word">'+h[3]+'</span></button>';}).join("")+'</div></div>';
+}
+function closeHat(){$("hat").classList.remove("open");$("scrim1").classList.remove("open");document.body.classList.remove("sheeted");}
+function hatSheet(){
+  var done=S.done;
+  $("hatIn").innerHTML='<div class="v4-sheethdr"><span class="v4-bigic v4-t-late">'+ic("money",26)+'</span><div class="v4-grow"><h2>Money hat<span class="v4-stpill v4-t-late">Late</span></h2><div class="v4-sub">as of 4:08 PM</div></div><button type="button" class="v4-closebtn" id="hatClose" aria-label="Close"><span>'+ic("x",16,"",2.8)+'</span></button></div>'+
+    '<p class="v4-does">'+esc(D.card.title)+' was due Fri 12/11.</p>'+
+    '<section class="v4-sec"><div class="v4-sh"><h3>Late</h3></div><div class="v4-list"><div class="v4-hrow'+(done?" done":"")+'"><div class="v4-top"><span class="v4-sdot v4-t-late"></span><div class="v4-grow"><div class="v4-t">'+esc(D.card.title)+'</div><div class="v4-s">'+D.card.rule+' · '+D.card.late+'</div><div class="v4-s">'+esc(D.card.sub)+'</div></div><span class="v4-chip v4-t-you">You</span></div>'+
+    '<div class="v4-acts"><button type="button" class="v4-btn v4-did"><span class="v4-cbox"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Did it</button><button type="button" class="v4-btn">Skip</button></div>'+
+    '<button type="button" class="trow" id="openTh">'+M.clav(38)+'<span class="g"><span class="n">Claude</span><span class="p">Text Claude about this card. Photos, files, voice notes.</span></span><span class="bub">'+ic("msgs",17,"",2.2)+'</span></button>'+
+    '</div></div></section>'+
+    '<section class="v4-sec"><div class="v4-sh"><h3>Next</h3></div><div class="v4-list">'+
+    '<div class="v4-hrow"><div class="v4-top"><span class="v4-sdot"></span><div class="v4-grow"><div class="v4-t">Check the cash before Monday’s payroll</div><div class="v4-s">each payroll day, by 5 PM · next Mon 12/14</div></div><span class="v4-chip v4-t-you">You</span></div></div>'+
+    '<div class="v4-hrow"><div class="v4-top"><span class="v4-sdot"></span><div class="v4-grow"><div class="v4-t">Phone bill: is the card on it working?</div><div class="v4-s">around the 19th · next Sat 12/19</div></div><span class="v4-chip"><i></i>Team</span></div></div></div></section>';
+  $("openTh").onclick=function(){M.go(2);};
+  $("hatClose").onclick=closeHat;
+}
+// ── the conversation ──
+function head(live){
+  $("thh").innerHTML='<div class="thn"><button type="button" class="thb" id="thBack">'+ic("back",28,"",2.3)+'Money</button><div class="thw"><div class="thav">'+M.clav(52)+M.hatTile("money",24,7)+'</div>'+
+    '<div class="thname">'+esc(D.card.title)+ic("chev",12,"",2.6)+'</div><div class="thsub">Claude · Money hat</div></div><div class="thr"></div></div>'+(live||"");
+  $("thBack").onclick=function(){M.go(1);};
+}
+function liveStrip(tone,label,line,stop,frac){
+  return '<div class="live '+tone+'" style="position:relative">'+(tone==="run"?'<span class="spin"></span>':(tone==="done"?ic("check",16,"",2.8):(tone==="you"?ic("lock",15,"",2.4):ic("hourglass",15))))+
+    '<span class="g">'+esc(label)+(line?' <span>· '+esc(line)+'</span>':'')+'</span>'+(stop?'<button type="button" class="stp" id="stp">'+ic("stop",11)+'Stop</button>':'')+
+    (frac!=null?'<span class="bar" style="width:'+(frac*100)+'%"></span>':'')+'</div>';
+}
+var WV=[8,14,20,12,18,22,10,16,9,15,20,12,7,13,18,10,6];
+function waveHtml(){return WV.map(function(h,i){return '<i class="'+(i>10?"dim":"")+'" style="height:'+h+'px"></i>';}).join("");}
+function sentBlock(){
+  return '<div class="tday"><b>Today</b> 4:08 PM</div>'+
+    '<div class="pgrid">'+[0,1,2,3].map(function(i){return M.rimg(i,"",113,113,0);}).join("")+'</div><div class="gap" style="height:3px"></div>'+
+    '<div class="b us vb"><span class="pl">'+ic("play",14)+'</span><span class="wv">'+waveHtml()+'</span><span class="ln">'+D.voice.len+'</span></div>'+
+    '<div class="vtr">“'+esc(D.voice.said)+'”</div>'+
+    '<div class="b us tail">'+esc(D.note)+'</div><div class="dl">Delivered</div>';
+}
+function aboutCard(){return '<div class="about">'+M.hatTile("money",34,9)+'<div class="g"><b>'+esc(D.card.title)+'</b>This chat stays on this card. '+D.card.rule+' · '+D.card.late+'</div></div>';}
+function composer(o){
+  o=o||{};
+  var atts=o.atts?'<div class="atts">'+[0,1,2,3].map(function(i){return M.rimg(i,"",56,56,10);}).join("")+'<span class="vch">'+ic("wave",16)+D.voice.len+'</span></div>':"";
+  var tx=o.text!=null?'<span id="ctx">'+esc(o.text)+'</span>'+(o.caret?'<span class="caret"></span>':''):'<span class="ph">Message Claude</span>';
+  $("comp").innerHTML=(o.qr?'<div class="qr">'+o.qr+'</div>':'')+'<div class="crow"><button type="button" class="plus'+(o.menu?" on":"")+'" id="plus" aria-label="Attach"><span class="pc">'+ic("plus",20,"",2.4)+'</span></button>'+
+    '<div class="fld">'+atts+'<div class="tl"><div class="tx">'+tx+'</div>'+(o.send?'<button type="button" class="snd" id="snd" aria-label="Send"><span class="sc">'+ic("up",18,"",2.6)+'</span></button>':'<span class="snd mic">'+ic("mic",20)+'</span>')+'</div></div></div>';
+  $("plus").onclick=function(){var on=!pm.classList.contains("on");pm.classList.toggle("on",on);$("plus").classList.toggle("on",on);};
+  var s=$("snd");if(s)s.onclick=function(){pm.classList.remove("on");M.go(3);};
+}
+pm.onclick=function(e){if(e.target===pm||e.target.closest(".pit")){pm.classList.remove("on");var p=$("plus");if(p)p.classList.remove("on");}};
+function toBottom(){var b=$("tb");b.scrollTop=b.scrollHeight;}
+function openTh(on){$("th").classList.toggle("open",on);}
+var tT=0;function toast(t,b){$("toastT").textContent=t;$("toastB").textContent=b||"Undo";$("toast").classList.add("show");clearTimeout(tT);tT=setTimeout(function(){$("toast").classList.remove("show");},3200/M.SPEED);}
+$("toastB").onclick=function(){$("toast").classList.remove("show");};
+
+function workLines(n){
+  var L=["Read 4 photos: 2 from Costco, 2 gas","Sorted: office supplies $278.59 · gas $119.85","Filed in "+D.folder,"Made a one-page summary"];
+  return L.slice(0,n).map(function(l){return '<div class="sys ok">'+ic("check",14,"",2.8)+'<span><b>'+esc(l)+'</b></span></div>';}).join("");
+}
+function approvalBubble(){
+  var o=D.ok;
+  return '<div class="b them tail">All 4 are filed and the summary is made. Your card says the CPA gets these on Fridays. Send it?</div><div class="gap"></div>'+
+    '<div class="okb"><div class="hd">'+ic("lock",14,"",2.6)+'Claude asks first · email</div>'+
+    '<div class="q">'+esc(o.ask)+'</div>'+
+    '<div class="mr"><span>To</span><b>'+esc(o.to)+'<br>'+esc(o.addr)+'</b></div><div class="mr"><span>Subject</span><b>'+esc(o.subject)+'</b></div>'+
+    '<div class="mb">'+esc(o.body)+'</div><div class="fl">'+o.files.map(function(f){return '<span class="fchip">'+ic(f.indexOf("photo")>0?"image":"paper",14)+esc(f)+'</span>';}).join("")+'</div>'+
+    '<div class="why"><b>Suggested by '+esc(o.by)+'.</b> '+esc(o.why)+'</div>'+
+    '</div>'+
+    '<div class="okends">'+esc(o.ends)+'</div>';
+}
+M.scenes[1]=function(){M.setTime("4:08");S.done=false;$("msgs").classList.remove("on");tabs("todo");page();hatSheet();openTh(false);pm.classList.remove("on");
+  $("hat").classList.add("open");$("scrim1").classList.add("open");document.body.classList.add("sheeted");};
+M.scenes[2]=function(o,run){
+  M.setTime("4:08");$("msgs").classList.remove("on");tabs("todo");page();hatSheet();$("hat").classList.add("open");$("scrim1").classList.add("open");document.body.classList.add("sheeted");
+  head("");pin(null);$("tb").innerHTML=aboutCard()+'<div class="tday"><b>Today</b> 4:08 PM</div>';openTh(true);
+  if(M.STILL||o.first){composer({atts:true,text:D.note,caret:true,send:true,menu:true});pm.classList.add("on");return;}
+  pm.classList.remove("on");composer({atts:true,text:"",caret:true,send:true});
+  var t=D.note,k=0;(function type(){if(!M.alive(run))return;if(k<=t.length){var c=$("ctx");if(c)c.textContent=t.slice(0,k++);setTimeout(type,45/M.SPEED);}})();
+};
+// ── D: the pinned tracker ──
+var P={open:true};
+function pin(st){
+  if(!st){$("pin").innerHTML="";$("pin").className="pin";return;}
+  P.st=st;
+  var icon=st.tone==="run"?'<span class="spin" style="width:15px;height:15px"></span>':(st.tone==="done"?ic("check",16,"",3):(st.tone==="you"?ic("lock",15,"",2.4):ic("hourglass",15)));
+  var h='<div class="pinh" id="pinh" role="button" tabindex="0" aria-expanded="'+(!!P.open)+'"><span class="pi">'+icon+'</span><span class="pl"><b>'+esc(st.label)+'</b>'+(st.sub?'<span>'+esc(st.sub)+'</span>':'')+'</span>'+
+    (st.plan?'<span class="cnt">'+st.done+' of 5 done</span>':'')+
+    (st.stop?'<button type="button" class="stp" id="stp">'+ic("stop",11)+'Stop</button>':(st.plan&&!st.ask?'<span class="chv">'+ic(P.open?"chevd":"chev",15,"",2.6)+'</span>':''))+'</div>';
+  if(st.plan){var sg="";for(var i=0;i<5;i++)sg+='<i class="'+(i<st.done?"on":(i===st.now?"now":""))+'"></i>';h+='<div class="segs">'+sg+'</div>';}
+  if(st.plan&&!st.ask&&P.open){
+    var det=["4 found","$278.59 + $119.85","Week of Dec 7","1 page",""];
+    h+='<div class="psteps">'+D.steps.map(function(s,i){
+      var c=i<st.done?"ok":(i===st.now?"now":(i===4?"lk":"todo"));
+      var dot=c==="ok"?ic("check",12,"",3.4):(c==="now"?'<span class="spin"></span>':(c==="lk"?ic("lock",11,"",2.6):""));
+      return '<div class="ps '+c+'"><span class="d">'+dot+'</span><span>'+esc(s)+'</span>'+(c==="ok"&&det[i]?'<em>'+det[i]+'</em>':(c==="lk"?'<em>asks you first</em>':''))+'</div>';}).join("")+'</div>';
+  }
+  if(st.ask){var o=D.ok;
+    h+='<div class="psum"><span class="d">'+ic("check",12,"",3.4)+'</span><span>4 steps done<br><small>Read 4 receipts · sorted · filed · summary made</small></span></div>'+
+      '<div class="pok"><div class="pq">'+ic("mail",17)+'<span>'+esc(o.ask)+'</span></div>'+
+      '<div class="pmail"><div class="mr"><span>To</span><b>'+esc(o.to)+' &lt;'+esc(o.addr)+'&gt;</b></div><div class="mr"><span>Subject</span><b>'+esc(o.subject)+'</b></div><div class="mb">'+esc(o.body)+'</div>'+
+      '<div class="fl">'+o.files.map(function(f){return '<span class="fchip">'+ic(f.indexOf("photo")>0?"image":"paper",14)+esc(f)+'</span>';}).join("")+'</div></div>'+
+      '<div class="pwhy"><b>Suggested by '+esc(o.by)+'.</b> '+esc(o.why)+'</div>'+
+      '<div class="pyn"><button type="button" class="no" id="no">No</button><button type="button" class="yes" id="yes">'+ic("mail",17)+'Yes, send it</button></div><div class="pends">'+esc(o.ends)+'</div></div>';
+  }
+  $("pin").className="pin "+st.tone;$("pin").innerHTML=h;
+  var ph=$("pinh");if(ph&&st.plan&&!st.ask)ph.onclick=function(e){if(e.target.closest("#stp"))return;P.open=!P.open;pin(P.st);};
+  var sp=$("stp");if(sp)sp.onclick=function(e){e.stopPropagation();toast("Stop asked. Claude stops within a minute.","OK");};
+  var y=$("yes");if(y)y.onclick=function(){M.go(5);};
+  var n=$("no");if(n)n.onclick=function(){toast("Nothing sent. The summary stays in the folder.","OK");};
+}
+var STARTED='<div class="sys">'+ic("mac",14)+'<span>The Mac mini started this at 4:08 PM</span></div>';
+var GOTIT='<div class="b them tail">Got it. My plan is pinned at the top, 5 steps. I’ll ask you before anything goes out.</div><div class="gap"></div>';
+M.scenes[3]=function(o,run){
+  M.setTime("4:08");$("msgs").classList.remove("on");openTh(true);pm.classList.remove("on");composer({});head("");P.open=true;
+  var seq=[{tone:"wait",label:"In line, #2",sub:"1 job ahead of this one"},{tone:"wait",label:"Starting…",sub:"The Mac mini picked it up"},
+    {tone:"run",label:"Working…",sub:"Reading 4 photos…",plan:true,done:0,now:0,stop:true},{tone:"run",label:"Working…",sub:"Sorting the receipts…",plan:true,done:1,now:1,stop:true},
+    {tone:"run",label:"Working…",sub:"Filing them in Money › Receipts…",plan:true,done:2,now:2,stop:true},{tone:"run",label:"Working…",sub:"Making a one-page summary…",plan:true,done:3,now:3,stop:true}];
+  function show(i){pin(seq[i]);var h=aboutCard()+sentBlock();if(i>=1)h+=STARTED;if(i>=2)h+=GOTIT+'<div class="typing"><span class="dots"><i></i><i></i><i></i></span></div>';$("tb").innerHTML=h;toBottom();}
+  if(M.STILL){show(3);return;}
+  var i=0;show(0);(function next(){M.wait(i<2?1500:1700).then(function(){if(!M.alive(run))return;i++;if(i<seq.length){show(i);next();}else M.go(4);});})();
+};
+M.scenes[4]=function(){
+  M.setTime("4:11");$("msgs").classList.remove("on");openTh(true);pm.classList.remove("on");composer({});head("");
+  pin({tone:"you",label:D.ok.label,sub:"Your OK is right here. It stays pinned.",plan:true,done:4,now:-1,ask:true});
+  $("tb").innerHTML=aboutCard()+sentBlock()+STARTED+GOTIT+'<div class="b them tail">All 4 are filed and the summary is made. Your card says the CPA gets these on Fridays, so I’d like to email Dana. The email is pinned above.</div>';
+  $("pin").scrollTop=0;toBottom();
+};
+M.scenes[5]=function(){
+  M.setTime("4:12");$("msgs").classList.remove("on");openTh(true);pm.classList.remove("on");head("");P.open=false;
+  pin({tone:"done",label:"Done",sub:"4:12 PM · all 5 steps",plan:true,done:5,now:-1});
+  $("tb").innerHTML=aboutCard()+sentBlock()+STARTED+GOTIT+
+    '<div class="sys">'+ic("lock",13,"",2.4)+'<span>You said yes to the email · 4:11 PM</span></div>'+
+    '<div class="sys ok">'+ic("check",14,"",2.8)+'<span><b>Emailed Dana Cole, CPA · 4:12 PM</b></span></div>'+
+    '<div class="b them">Done. Dana has the summary and the 4 photos.</div>'+
+    '<div class="sumb"><div class="k">Filed 4 receipts</div><div class="big">'+D.total+'</div><div class="r"><span>Office supplies (Costco)</span><b>'+D.supplies+'</b></div><div class="r"><span>Gas, work driving</span><b>'+D.gas+'</b></div></div>'+
+    '<div class="doc"><span class="pi"></span><span><b>'+esc(D.pdf.name)+'</b><span>'+D.pdf.meta+'</span></span></div>'+
+    '<div class="b them">I’ll remember Dana gets this every Friday.</div>'+
+    '<div class="b them tail">Want me to mark the card done?</div>';
+  composer({qr:'<button type="button" id="notyet">Not yet</button><button type="button" class="pri" id="mark">'+ic("check",16,"",2.8)+'Mark the card done</button>'});
+  $("mark").onclick=function(){S.done=true;$("comp").querySelector(".qr").remove();$("tb").insertAdjacentHTML("beforeend",'<div class="b us tail fadein">Mark the card done</div><div class="sys ok fadein">'+ic("check",14,"",2.8)+'<span><b>Card marked done · 4:13 PM</b></span></div>');toBottom();
+    toast("Marked done. Find this chat in Messages › Claude.","See it");$("toastB").onclick=function(){M.go(6);};};
+  $("notyet").onclick=function(){$("comp").querySelector(".qr").remove();};
+  toBottom();
+};
+// the inbox: B's Claude list, grouped like A's board (made-up rows; one moment, so the runner is online: In line, not "Waiting for the Mac mini")
+var DI=[
+ {g:"Needs you",cls:"you",rows:[
+  {title:"Draft Tuesday’s Facebook post",hat:"marketing",lab:"Waiting on you: post to the SANO Facebook page",tone:"due",time:"4:02 PM",unread:1,prev:"Two versions are ready. Post the short one or the story one?",n:4,of:5},
+  {title:"Gas receipt",hat:null,photo:1,lab:"Claude suggests a move",tone:"new",time:"4:15 PM",unread:1,prev:"Looks like gas from today, $44.20. Move this to Money › File this week’s receipts?",move:1},
+  {title:"Read the insurance renewal letter",hat:"papers",lab:"Interrupted · Resume?",tone:"late",time:"2:58 PM",prev:"Stopped at step 2 of 4 when the Mac mini restarted. Nothing was sent.",n:1,of:4,resume:1}]},
+ {g:"Working",rows:[{title:"Find 3 chamber events in January",hat:"clients",lab:"Working…",tone:"run",time:"4:13 PM",prev:"Searching the chamber calendars… 1 of 4 done",n:1,now:1,of:4}]},
+ {g:"In line",rows:[{title:"Compare two flyer printers",hat:null,lab:"In line, #1",tone:"wait",time:"3:41 PM",prev:"Starts when the job ahead of it finishes."}]},
+ {g:"Done",rows:[{title:"File this week’s receipts",hat:"money",lab:"Done",tone:"good",time:"4:12 PM",prev:"Sent to Dana at 4:12 PM. 4 receipts, $398.44.",n:5,of:5}]}
+];
+M.scenes[6]=function(){
+  M.setTime("4:15");openTh(false);pm.classList.remove("on");$("hat").classList.remove("open");$("scrim1").classList.remove("open");document.body.classList.remove("sheeted");
+  tabs("msgs");
+  function row(x){
+    var av=x.hat?'<span class="cav">'+M.hatTile(x.hat,48,24)+'<span class="mk">'+M.clav(22)+'</span></span>':(x.photo!=null?'<span class="cav">'+M.rimg(x.photo,"",48,48,24)+'<span class="mk">'+M.clav(22)+'</span></span>':'<span class="cav gen">'+M.clav(48).replace('class="clav"','class="clav big"')+'</span>');
+    var bar="";if(x.n!=null){for(var i=0;i<x.of;i++)bar+='<i class="'+(i<x.n?"on":(i===x.now?"now":""))+'"></i>';bar='<div class="mbar '+x.tone+'" style="grid-template-columns:repeat('+x.of+',1fr)">'+bar+'</div>';}
+    var extra=x.move?'<div class="mvb"><button type="button" class="kp">Keep it here</button><button type="button" class="mv" id="mv">'+ic("arrow",15,"",2.4)+'Move it</button></div>':(x.resume?'<button type="button" class="rsmb">'+ic("resume",15,"",2.4)+'Resume</button>':'');
+    return '<div class="v4-x-swr'+(x.unread?" v4-x-unr":"")+'"><div class="v4-x-fg" role="button" tabindex="0"><div class="v4-x-ud">'+(x.unread?'<i></i>':'')+'</div>'+av+
+      '<div class="v4-x-txt"><div class="v4-x-l1"><span class="v4-x-nm">'+esc(x.title)+'</span><span class="v4-x-tm">'+x.time+ic("chev",13,"",2.6)+'</span></div>'+
+      '<div class="v4-x-l2">'+esc(x.hat?D.hats[x.hat][0]+" hat":"No card yet")+' · <span class="lw '+x.tone+'">'+esc(x.lab)+'</span></div><p class="v4-x-pv">'+esc(x.prev)+'</p>'+bar+extra+'</div></div></div>';
+  }
+  $("msgs").innerHTML='<div class="nav"><span class="v4-when">'+D.day+' · 4:15 PM</span><button type="button" class="v4-iconbtn" aria-label="New chat with Claude"><span>'+ic("pen",19)+'</span></button><button type="button" class="v4-iconbtn" aria-label="Settings"><span>'+ic("gear",20)+'</span></button></div>'+
+    '<div class="v4-x-sw" role="group"><button type="button" aria-pressed="false">Wrote to us <span class="v4-x-swc">3</span></button><button type="button" aria-pressed="false">We found <span class="v4-x-swc v4-x-swc0">0</span></button><button type="button" aria-pressed="true">Claude <span class="v4-x-swc" style="background:var(--cl)">3</span></button></div>'+
+    DI.map(function(g){return '<div class="dgh'+(g.cls?" "+g.cls:"")+'"><span>'+g.g+'</span><span>'+g.rows.length+'</span></div><div class="dg">'+g.rows.map(row).join("")+'</div>';}).join("")+
+    '<p class="v4-x-tip">Every card you talk about gets its own chat. Chats with no card stay here.</p>';
+  $("msgs").classList.add("on");$("msgs").scrollTop=0;
+  $("mv").onclick=function(e){e.stopPropagation();toast("Moved to Money › File this week’s receipts.","Undo");};
+  var r=$("msgs").querySelectorAll(".v4-x-fg");r[r.length-1].onclick=function(e){if(e.target.closest("button"))return;M.go(5);};
+};
+M.start();
+})();
+</script>
+</body></html>
