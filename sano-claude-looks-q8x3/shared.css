@@ -1,0 +1,55 @@
+/* Shared by the 3 "Talk to Claude" mockups (E3, crew 12/13). ONLY the phone itself + brand pieces live here:
+   status bar, tab bar, home bar, receipt photos, the Claude mark. Each option's LAYOUT lives in its own page.
+   His side's real kit (tokens + pieces) is v4-look.css, copied from the deck. Made-up data only. */
+html,body{margin:0;min-height:100%}
+body{background:var(--v4-bg);font-family:var(--v4-font);color:var(--v4-label);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+:root{--cl:#5856D6;--clT:#EEEDFC;--clD:#4744C2;--sbH:47px;--cream:#F5F0E8}
+
+/* the phone's status bar (a mock, so the clock is the mock's time). On his real side it sits on the deck's cream theme colour. */
+.sb{position:fixed;top:0;left:0;right:0;height:var(--sbH);z-index:200;display:flex;align-items:flex-end;justify-content:space-between;
+  padding:0 26px 9px 36px;font:600 17px/1 var(--v4-font);letter-spacing:-.02em;background:var(--cream);color:#000;pointer-events:none;transition:background-color .35s,color .35s}
+.sb .r{display:flex;gap:6px;align-items:center}
+.sb svg{display:block}
+.sb.dark{background:#000;color:#fff}
+.sb.white{background:rgba(255,255,255,.96)}
+.sb.clear{background:transparent}
+.homebar{position:fixed;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:#000;z-index:300;pointer-events:none}
+
+/* the floating tab bar on his side (6 tabs with Messages), drawn as on his phone */
+.tabs{position:fixed;left:14px;right:14px;bottom:20px;z-index:60;max-width:532px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:4px;
+  border-radius:32px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
+  box-shadow:0 10px 30px rgba(0,0,0,.10),0 1px 3px rgba(0,0,0,.06),0 0 0 .5px rgba(0,0,0,.07);transition:transform .5s var(--v4-smooth),opacity .3s}
+.tab{border:0;background:none;-webkit-appearance:none;appearance:none;font-family:inherit;cursor:pointer;padding:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:28px;font-size:11px;font-weight:600;letter-spacing:-.02em;color:var(--v4-label2);position:relative}
+.tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--v4-tint);background:rgba(118,118,128,.12)}
+.tab.on svg{stroke-width:2.3}
+.toast button{border:0;background:none;-webkit-appearance:none;appearance:none;font-family:inherit;cursor:pointer}
+.tab b{position:absolute;top:-4px;left:calc(50% + 2px);min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--v4-red);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;border:2px solid #fff;box-sizing:content-box}
+.tabs.cl-b b.cl{background:var(--cl)}
+.edge{position:fixed;left:0;right:0;bottom:0;height:46px;z-index:59;pointer-events:none;background:linear-gradient(to top,var(--v4-bg) 35%,rgba(242,242,247,0))}
+
+/* the Claude mark: indigo, so Claude's things never blur with his own blue buttons */
+.clav{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;background:linear-gradient(150deg,#7472EA,#4B48C9);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08)}
+.clav svg{width:58%;height:58%;fill:#fff;stroke:none}
+.clword{color:var(--clD);font-weight:600}
+
+/* receipt photos (made-up, drawn) */
+.rph{display:block;object-fit:cover;background:#ddd;flex:none}
+
+/* small shared bits */
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite;flex:none;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dots{display:inline-flex;gap:4px;align-items:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:#8E8E93;animation:dot 1.2s infinite ease-in-out both}
+.dots i:nth-child(2){animation-delay:.16s}.dots i:nth-child(3){animation-delay:.32s}
+@keyframes dot{0%,80%,100%{opacity:.35;transform:scale(.85)}40%{opacity:1;transform:scale(1)}}
+.ic2{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fadein{animation:fadein .45s var(--v4-smooth) both}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.popin{animation:popin .5s var(--v4-pop) both}
+@keyframes popin{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.mono{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
