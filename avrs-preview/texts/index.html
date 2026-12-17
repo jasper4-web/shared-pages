@@ -33,6 +33,18 @@ summary::before{content:"▸ ";display:inline-block;width:1.1em}
 details[open] summary::before{content:"▾ "}
 details .phone{margin-top:2px}
 .lock{font-size:13px;color:var(--dim);background:#F6F3EE;border-radius:10px;padding:8px 10px;margin:10px 0 0}
+.own{margin:10px 0 4px}
+.own label{display:block;font-weight:600;font-size:15px;margin:0 0 6px}
+.own textarea{display:block;width:100%;font:400 16px/1.4 var(--body);color:var(--ink);background:#fff;border:1.5px solid rgba(11,13,18,.45);border-radius:12px;padding:10px 12px;resize:vertical}
+.own textarea::placeholder{color:var(--dim)}
+.own textarea:focus{outline:3px solid rgba(0,112,243,.35);border-color:var(--blue)}
+.own textarea.has{border-color:var(--blue);background:#F5F9FF}
+.quick{display:block;width:100%;min-height:44px;margin:8px 0 0;padding:9px 12px;text-align:left;font:500 14.5px/1.35 var(--body);color:var(--blue);background:#fff;border:1.5px dashed var(--blue);border-radius:12px;cursor:pointer}
+.phone+.own{margin-bottom:18px}
+.send{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin:14px 0 0;padding:12px;border:0;border-radius:14px;text-align:center;text-decoration:none;font:700 17px/1.3 var(--font);cursor:pointer;color:#fff;background:var(--blue)}
+.send.two{background:transparent;border:1.5px solid rgba(255,255,255,.5);font-size:15.5px;min-height:48px;margin-top:10px}
+.send:focus-visible,.quick:focus-visible{outline:3px solid #7FB8FF;outline-offset:2px}
+#said{min-height:1.5em;margin-top:10px}
 .reply{background:var(--ink);color:#fff;border-radius:18px;padding:16px;margin:22px 0 0}
 .reply h2{color:#fff;margin:0 0 6px}.reply p{color:#D9DDE6;font-size:15px}
 .reply .ex{background:rgba(255,255,255,.08);border-radius:10px;padding:8px 10px;margin:8px 0 0;font-size:14.5px;color:#fff}
@@ -40,15 +52,18 @@ details .phone{margin-top:2px}
 <body><div class="wrap">
 <p class="eyebrow">AVRS Automotive · your texting</p>
 <h1>Your automatic texts, before they go out</h1>
-<p class="lead">Here are the new automatic texts your texting number, (936) 284-4329, will send for you. Read them like a customer would. Anything that doesn't sound like you, we change.</p>
-<div class="how"><b>Every text from your texting number starts with "AVRS Automotive:"</b> and ends with how to stop texts. The phone companies require both, so those parts stay. Everything in between is yours to change (same kind of text, no offers), except card 4, which is the phone companies' approved wording.</div>
+<p class="lead">Here are the new automatic texts your texting number, (936) 284-4329, will send for you. Nothing has gone out to your customers yet. Read them like a customer would. <b>Under each one there's a box: if you like the text, leave it empty. If you don't, type it your way.</b></p>
+<div class="how"><b>Every text from your texting number starts with “AVRS Automotive:”</b> and ends with how to stop texts. The phone companies require both, so we add those parts for you. Just type the words in between. Leave out specials and discounts.</div>
 
 <div class="card">
   <div class="ch"><span class="n">1</span><h2>When a customer texts you</h2></div>
   <p class="when">Within a minute, so nobody waits wondering if you got it.</p>
   <div class="phone"><p class="from">Monday to Friday, 8:30 to 6</p><div class="bub">AVRS Automotive: Thanks for your text, it&#x27;s Anthony! I&#x27;m on a job right now and I&#x27;ll usually get back to you within the hour. Reply STOP to opt out.</div></div>
+  <div class="own"><label for="t1a">Want it different? Type it your way:</label><textarea id="t1a" rows="3" maxlength="600" data-say="1. While you&#x27;re working" data-empty="Keep it as written" placeholder="Like it? Leave this empty."></textarea></div>
   <div class="phone"><p class="from">Evenings, weekends and holidays</p><div class="bub">AVRS Automotive: Thanks for your text, it&#x27;s Anthony! I&#x27;m off the clock right now and I&#x27;ll get back to you tomorrow morning. Reply STOP to opt out.</div>
     <p class="tag">It says when you're back: "tomorrow morning", or "Monday morning" on a Friday night. Holidays count too: Christmas Eve, Christmas, New Year's Eve, New Year's Day and Thanksgiving.</p></div>
+  <div class="own"><label for="t1b">Want it different? Type it your way:</label><textarea id="t1b" rows="3" maxlength="600" data-say="1. When you&#x27;re off" data-empty="Keep it as written" placeholder="Like it? Leave this empty."></textarea><button type="button" class="quick" data-for="t1b" data-fill="Your request has been received and our service advisor Anthony will be reaching out to you in the morning.">Use what you told us in November: “Your request has been received and our service advisor Anthony will be reaching out to you in the morning.”</button></div>
+  <div class="own"><label for="t1h">What hours should the “I&#x27;m on a job” text go out? Any other time, they get the “off the clock” text.</label><textarea id="t1h" rows="2" maxlength="600" data-say="1. Hours" data-empty="Keep Monday to Friday, 8:30 to 6" placeholder="Leave empty to keep Monday to Friday, 8:30 to 6."></textarea><button type="button" class="quick" data-for="t1h" data-fill="7 AM to 7 PM, every day">Use your phone hours: 7 AM to 7 PM, every day</button></div>
   <ul class="facts"><li>Once per person every 12 hours, so a back-and-forth doesn't get it twice.</li><li>Not for a plain "ok" or "thanks".</li><li>Your phone still buzzes with what they wrote, and you answer them yourself.</li><li>Customers marked Español in your app get it in Spanish. It tells them you'll answer in English.</li></ul>
   <details><summary>En español</summary>
     <div class="phone"><div class="bub">AVRS Automotive: ¡Gracias por su mensaje, soy Anthony! Ahorita estoy trabajando en un carro y normalmente le respondo en menos de una hora (en inglés). Responda STOP para no recibir más mensajes.</div></div>
@@ -60,6 +75,7 @@ details .phone{margin-top:2px}
   <div class="ch"><span class="n">2</span><h2>The day before a job</h2></div>
   <p class="when">At 10 AM the day before (noon on Sundays, for Monday jobs).</p>
   <div class="phone"><div class="bub">AVRS Automotive: Hi Maria, this is Anthony. Reminder: your front brakes appointment is tomorrow, Thursday, with a 2-hour arrival window starting 10:00 AM. Questions, or need to reschedule? Call or text me at (936) 444-3031. Reply STOP to opt out.</div></div>
+  <div class="own"><label for="t2">Want it different? Write it like it&#x27;s to Maria. We swap in each customer&#x27;s name, job, day and time.</label><textarea id="t2" rows="4" maxlength="600" data-say="2. Day before a job" data-empty="Keep it as written" placeholder="Like it? Leave this empty."></textarea></div>
   <ul class="facts"><li>Only to customers who said yes to appointment texts: the box on your booking page, or a yes on the phone or in person for that job.</li><li>It sends them to your own phone to reschedule or cancel, so you hear it from them directly. (A reply of "cancel" or a plain "no thanks" to the texting number would stop all their texts.)</li><li>A cancelled or moved job gets no reminder for the old day.</li></ul>
   <details><summary>En español</summary>
     <div class="phone"><div class="bub">AVRS Automotive: Hola María, soy Anthony. Recordatorio: su cita es mañana, jueves, con una ventana de llegada de 2 horas a partir de las 10:00 AM. ¿Preguntas o necesita cambiar la cita? Llámeme o mándeme un mensaje al (936) 444-3031. Responda STOP para no recibir más mensajes.</div></div>
@@ -71,6 +87,7 @@ details .phone{margin-top:2px}
   <p class="when">About an hour after you tap Done.</p>
   <div class="phone"><div class="bub">AVRS Automotive: Hi Dana, this is Anthony. Thanks for having me out today. If you have a minute, a Google review helps a small business like mine more than anything: search.google.com/local/writereview?… Reply STOP to opt out.</div>
     <p class="tag">The link opens your Google review page.</p></div>
+  <div class="own"><label for="t3">Want it different? Write it like it&#x27;s to Dana. We swap in each customer&#x27;s name and your review link.</label><textarea id="t3" rows="4" maxlength="600" data-say="3. Review ask" data-empty="Keep it as written" placeholder="Like it? Leave this empty."></textarea></div>
   <ul class="facts"><li>Only to customers who ticked the reminders box on your booking page. That's a yes in writing, which the law wants for this kind of text.</li><li>Customers who said yes to you in person ("Said yes to follow-up texts" on their card): you still get the one-tap text from your own phone, like now.</li><li>No yes at all: no review text.</li></ul>
   <details><summary>En español</summary>
     <div class="phone"><div class="bub">AVRS Automotive: Hola Dana, soy Anthony. Gracias por dejarme trabajar en su vehículo hoy. Si tiene un minuto, una reseña en Google ayuda muchísimo a un negocio pequeño como el mío: search.google.com/local/writereview?… Responda STOP para no recibir más mensajes.</div></div>
@@ -83,7 +100,40 @@ details .phone{margin-top:2px}
   <div class="phone"><div class="bub">AVRS Automotive: you&#x27;re signed up for appointment texts from Anthony. Msg frequency varies. Msg &amp; data rates may apply. Reply HELP for help, STOP to opt out.</div></div>
 </div>
 
-<div class="reply"><h2>Reply to Brandon</h2>
-  <p>"All good", or the number and what to change.</p>
-  <p class="ex">Example: "1: say I'm usually back within 2 hours"</p></div>
+<div class="reply"><h2>Send it to Brandon</h2>
+  <p>Any box you left empty tells Brandon to keep that text as written. If you changed the English, we redo the Spanish to match.</p>
+  <a class="send" id="text" href="sms:+18323962496">Text my answers to Brandon</a>
+  <button type="button" class="send two" id="copy">Copy my answers</button>
+  <p id="said" role="status" aria-live="polite"></p></div>
+<script>
+(function () {
+  var KEY = "avrs-texts-ok-2026-12-17", boxes = [].slice.call(document.querySelectorAll("textarea[data-say]")), said = document.getElementById("said"), sms = document.getElementById("text");
+  var saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+  function answers() {
+    return "AVRS automatic texts, my answers\n\n" + boxes.map(function (b) { return b.dataset.say + ": " + (b.value.trim() || b.dataset.empty); }).join("\n\n");
+  }
+  function grow(b) { b.style.height = "auto"; if (b.value) b.style.height = (b.scrollHeight + 4) + "px"; }
+  function keep() {
+    var o = {}; boxes.forEach(function (b) { if (b.value.trim()) o[b.id] = b.value; b.classList.toggle("has", !!b.value.trim()); grow(b); });
+    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+    sms.href = "sms:+18323962496?&body=" + encodeURIComponent(answers());
+  }
+  boxes.forEach(function (b) { if (typeof saved[b.id] === "string") b.value = saved[b.id]; b.addEventListener("input", keep); });
+  [].forEach.call(document.querySelectorAll(".quick"), function (q) {
+    q.addEventListener("click", function () { document.getElementById(q.dataset.for).value = q.dataset.fill; keep(); });
+  });
+  sms.addEventListener("click", function () { said.textContent = "Your messages open with everything filled in. Tap send there."; });
+  document.getElementById("copy").addEventListener("click", function () {
+    var t = answers();
+    function ok() { said.textContent = "Copied. Paste it in a text to Brandon, (832) 396-2496."; }
+    function old() {
+      var x = document.createElement("textarea"); x.value = t; x.setAttribute("readonly", ""); x.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(x);
+      x.select(); x.setSelectionRange(0, t.length); var did = false; try { did = document.execCommand("copy"); } catch (e) {} x.remove();
+      if (did) ok(); else said.textContent = "Couldn't copy here. Tap Text my answers to Brandon instead.";
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, old); else old();
+  });
+  keep();
+})();
+</script>
 </div></body></html>
