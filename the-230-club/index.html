@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- arsenal-lint:allow no-arsenal reason: assets/js holds byte-identical copies of ~/build-arsenal/lib/gsap so this folder works on its own; fonts are hand-picked OFL Google fonts because the Arsenal fonts are not cute/kid; illustrations are hand-drawn SVG because the Arsenal has no illustrations -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The 2:30 Club with Taylor · After-school adventures in Atascocita, TX</title>
+<meta name="description" content="Small-group after-school care in Atascocita, TX: pick-up at the bell, adventures, homework help from a certified teacher, and a ride home by 6. Only 3 spots.">
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+:root{--ink:#1A1530;--sun:#FFE94D;--pink:#FF4FA3;--pink-d:#D62F86;--lime:#7CF05A;--sky:#4FC3FF;--orange:#FF8A2B;--violet:#8C6BFF;--mint:#9BE6C6;--mint-d:#2B6E55}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0}
+body{font-family:Fredoka,system-ui,sans-serif;color:var(--ink);overflow-x:hidden;
+ background-color:#FFD9EA;
+ background-image:linear-gradient(45deg,#FFC9E1 25%,transparent 25%,transparent 75%,#FFC9E1 75%),linear-gradient(45deg,#FFC9E1 25%,transparent 25%,transparent 75%,#FFC9E1 75%);
+ background-size:56px 56px;background-position:0 0,28px 28px}
+a{color:inherit}
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:12px clamp(16px,4vw,44px);background:rgba(255,217,234,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.brand{font-family:'Bagel Fat One';font-size:22px;text-decoration:none;line-height:1}
+.brand small{display:block;font-family:Caveat;font-weight:700;font-size:20px;color:var(--pink-d)}
+.top nav{display:flex;gap:22px;align-items:center;font-weight:600}
+.top nav a{text-decoration:none}
+.top nav a:not(.go):hover{text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:var(--pink)}
+.top nav .go{background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px}
+/* ---------- the fridge (hero) ---------- */
+.wrap{padding:6px clamp(10px,3vw,40px) 20px}
+.fridge{position:relative;max-width:1240px;margin:0 auto;border-radius:44px;padding:clamp(22px,4vw,54px) clamp(18px,4vw,60px) clamp(54px,6vw,74px);
+ background:linear-gradient(100deg,#B4F0D6 0%,#9BE6C6 38%,#86DAB8 70%,#79D0AE 100%);
+ box-shadow:inset 0 0 0 4px #6CC4A1,inset -18px 0 30px rgba(0,0,0,.06),0 30px 50px -20px rgba(90,20,60,.45),0 4px 0 #5FB591;
+ display:grid;grid-template-columns:1.25fr 1fr;gap:10px 30px;min-height:calc(100vh - 120px);align-items:start;overflow:hidden}
+.fridge:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:linear-gradient(115deg,transparent 0 18%,rgba(255,255,255,.38) 22%,transparent 30%,transparent 62%,rgba(255,255,255,.18) 66%,transparent 72%)}
+.handle{position:absolute;left:14px;top:16%;width:16px;height:46%;border-radius:12px;background:linear-gradient(90deg,#9aa3ad,#f3f6f8 40%,#c3cad1 70%,#8e97a1);box-shadow:3px 4px 8px rgba(0,0,0,.25)}
+.badge{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);font-family:Caveat;font-weight:700;font-size:24px;color:#57606b;padding:2px 18px;border-radius:99px;background:linear-gradient(180deg,#f7f9fa,#c9d0d6);box-shadow:0 2px 0 #8e97a1,0 4px 8px rgba(0,0,0,.2)}
+.left{position:relative;z-index:2}
+.right{position:relative;z-index:2;min-height:520px}
+.letters{display:flex;flex-direction:column;gap:0;margin:4px 0 6px 8px}
+.row{display:flex;flex-wrap:nowrap;align-items:flex-end}
+.mag{font-family:'Bagel Fat One';font-size:clamp(78px,10.4vw,150px);line-height:.95;display:inline-block;cursor:grab;user-select:none;-webkit-user-select:none;padding:0 2px;touch-action:none;
+ background:linear-gradient(165deg,var(--hi) 0%,var(--c) 42%,var(--c) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 5px 0 var(--dk)) drop-shadow(0 14px 10px rgba(20,60,40,.3))}
+.mag:active{cursor:grabbing}
+.mag i{font-style:normal;pointer-events:none}
+.row.small .mag{font-size:clamp(46px,5.6vw,80px)}
+.c1{--c:#FF4FA3;--hi:#FFA6D2;--dk:#C72877}.c2{--c:#FFD31A;--hi:#FFF2A6;--dk:#C99A00}.c3{--c:#36B5F5;--hi:#A8E3FF;--dk:#1683BE}
+.c4{--c:#5FE03B;--hi:#C2FFAD;--dk:#33A519}.c5{--c:#FF8A2B;--hi:#FFC896;--dk:#C95A07}.c6{--c:#8C6BFF;--hi:#CDBEFF;--dk:#5A3BD1}
+.dots{display:inline-flex;flex-direction:column;gap:clamp(10px,1.6vw,22px);padding:0 4px clamp(14px,2vw,26px);cursor:grab;touch-action:none}
+.dot{width:clamp(20px,2.6vw,34px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 12%,#FF4FA3 34%,#C72877 100%);box-shadow:0 4px 0 #9C1D5D,0 9px 8px rgba(20,60,40,.3)}
+.words{display:flex;flex-wrap:wrap;gap:8px 8px;max-width:560px;margin:18px 0 22px}
+.wm{background:#fff;padding:6px 10px 5px;font-size:clamp(17px,1.5vw,21px);font-weight:500;box-shadow:0 3px 0 #d4d4d4,0 6px 8px rgba(20,60,40,.25);display:inline-block}
+.wm.b{font-weight:700;background:#FFF6B8}
+.ctas{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.cta{font:700 20px Fredoka,system-ui,sans-serif;text-decoration:none;color:#fff;padding:16px 28px;border-radius:99px;background:radial-gradient(circle at 30% 20%,#FF9BCB,#FF4FA3 45%,#E03588);box-shadow:0 6px 0 #A81F63,0 14px 16px rgba(20,60,40,.3);display:inline-block;transition:transform .15s;border:0;cursor:pointer}
+.cta:hover{transform:translateY(-3px)}
+.cta.w{background:radial-gradient(circle at 30% 20%,#fff,#F1F1F1 60%,#DCDCDC);color:var(--ink);box-shadow:0 6px 0 #B9B9B9,0 14px 16px rgba(20,60,40,.25)}
+.spots{position:absolute;z-index:3;left:clamp(300px,34vw,470px);top:clamp(14px,2.4vw,34px);width:118px;height:118px;border-radius:50%;display:grid;place-items:center;text-align:center;transform:rotate(10deg);
+ background:radial-gradient(circle at 35% 28%,#FFF6B0,#FFE04D 45%,#F2B800);box-shadow:0 5px 0 #B08F00,0 12px 14px rgba(20,60,40,.3);font-weight:700;line-height:1;font-size:15px;cursor:grab;touch-action:none}
+.spots b{display:block;font-family:'Bagel Fat One';font-weight:400;font-size:44px;color:var(--pink-d)}
+.polaroid{position:absolute;right:4%;top:0;width:min(350px,88%);background:#fff;padding:14px 14px 56px;box-shadow:0 18px 26px rgba(20,60,40,.33);transform:rotate(4deg);cursor:grab;touch-action:none;margin:0}
+.polaroid img{display:block;width:100%;aspect-ratio:1/0.82;object-fit:cover;pointer-events:none}
+.polaroid figcaption{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:700 28px Caveat,cursive}
+.pin{position:absolute;width:44px;height:44px;border-radius:50%;left:50%;top:-14px;transform:translateX(-50%);background:radial-gradient(circle at 35% 30%,#fff 0 10%,#FFE94D 30%,#E3B800 100%);box-shadow:0 4px 0 #B08F00,0 8px 8px rgba(0,0,0,.25);z-index:3}
+.pin.blue{background:radial-gradient(circle at 35% 30%,#fff 0 10%,#36B5F5 30%,#1683BE 100%);box-shadow:0 4px 0 #0F6191,0 8px 8px rgba(0,0,0,.25)}
+.pin.pink{background:radial-gradient(circle at 35% 30%,#fff 0 10%,#FF4FA3 30%,#C72877 100%);box-shadow:0 4px 0 #9C1D5D,0 8px 8px rgba(0,0,0,.25)}
+.pin.lime{background:radial-gradient(circle at 35% 30%,#fff 0 10%,#7CF05A 30%,#33A519 100%);box-shadow:0 4px 0 #237A10,0 8px 8px rgba(0,0,0,.25)}
+.notepad{position:absolute;left:-6%;bottom:-34px;width:240px;background:#FFF7A8;padding:30px 18px 16px;transform:rotate(-5deg);box-shadow:0 14px 20px rgba(20,60,40,.3);font:600 22px Caveat,cursive;line-height:1.25;
+ background-image:repeating-linear-gradient(180deg,transparent 0 27px,rgba(80,120,200,.25) 27px 28px);background-position:0 46px}
+.notepad h3{margin:0 0 6px;font:700 26px Caveat,cursive;color:var(--pink-d)}
+.notepad ul{list-style:none;margin:0;padding:0}
+.notepad li:before{content:"✓ ";color:#1F9E55;font-weight:700}
+.drawing{position:absolute;right:-2%;bottom:-10px;width:230px;transform:rotate(7deg);filter:drop-shadow(0 12px 14px rgba(20,60,40,.3));touch-action:none;cursor:grab}
+.drawing svg{display:block;width:100%;height:auto}
+.hint{position:absolute;left:clamp(300px,36vw,480px);top:clamp(170px,18vw,250px);font:700 24px Caveat,cursive;color:var(--mint-d);transform:rotate(3deg);z-index:4}
+/* ---------- shared section bits ---------- */
+.sec{max-width:1160px;margin:0 auto;padding:clamp(60px,8vw,100px) clamp(16px,3vw,30px) 0;position:relative}
+.kick{font:700 clamp(24px,2.4vw,30px) Caveat,cursive;color:var(--pink-d);margin:0;transform:rotate(-2deg);display:inline-block}
+.h2{font-family:'Bagel Fat One';font-weight:400;font-size:clamp(36px,5vw,62px);line-height:1;margin:2px 0 10px}
+.h2 span{color:var(--pink)}
+.lede{font-size:clamp(18px,1.6vw,21px);line-height:1.5;max-width:640px;margin:0 0 30px}
+.paper{position:relative;background:#fff;border-radius:8px;box-shadow:0 20px 34px -16px rgba(90,20,60,.45)}
+.tape{position:absolute;top:-15px;width:118px;height:32px;background:rgba(255,233,77,.78);transform:rotate(-4deg);z-index:2}
+.tape.l{left:28px}.tape.r{right:28px;transform:rotate(5deg);background:rgba(79,195,255,.6)}
+.tape.c{left:50%;margin-left:-59px;background:rgba(255,79,163,.45);transform:rotate(2deg)}
+.rise{will-change:transform}
+/* ---------- meet Taylor ---------- */
+.meet{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(30px,5vw,60px);align-items:start}
+.bigpol{background:#fff;padding:18px 18px 70px;box-shadow:0 22px 34px -12px rgba(90,20,60,.5);transform:rotate(-3deg);position:relative;margin:30px 0 0}
+.bigpol .ph{aspect-ratio:4/4.6;background:linear-gradient(160deg,#FFE3F1,#E0F5FF 60%,#E6FFD9);display:grid;place-items:center;position:relative;overflow:hidden}
+.bigpol .ph svg{width:78%;height:auto}
+.bigpol .ph em{position:absolute;bottom:12px;left:0;right:0;text-align:center;font:700 22px Caveat,cursive;font-style:normal;color:#8a6a95}
+.bigpol figcaption{position:absolute;left:0;right:0;bottom:14px;text-align:center;font:700 32px Caveat,cursive}
+.letter{margin-top:26px;padding:42px clamp(22px,3vw,40px) 30px;background:#FFFDF6;background-image:repeating-linear-gradient(180deg,transparent 0 37px,rgba(80,120,200,.22) 37px 38px);background-position:0 30px;transform:rotate(1deg)}
+.letter h3{font:700 clamp(36px,3.6vw,46px) Caveat,cursive;margin:0 0 6px;color:var(--pink-d);line-height:1}
+.letter p{font-size:clamp(18px,1.5vw,20px);line-height:1.9;margin:0 0 6px}
+.letter .sig{font:700 34px Caveat,cursive;text-align:right;margin:6px 0 0}
+.letter .pin{left:24px;transform:none}.letter .pin.r{left:auto;right:24px}
+.stars{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 22px;margin:26px 0 0;padding:0;list-style:none}
+.stars li{display:flex;gap:12px;align-items:center;font-weight:600;font-size:clamp(16px,1.4vw,19px);background:#fff;border-radius:14px;padding:10px 14px;box-shadow:0 6px 12px -6px rgba(90,20,60,.35)}
+.stars svg{flex:0 0 38px;width:38px;height:38px;cursor:pointer}
+/* ---------- afternoon ---------- */
+.aft{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(30px,5vw,70px);align-items:start}
+.pad{background:#FFF7A8;padding:40px clamp(20px,3vw,34px) 28px;transform:rotate(-1.5deg);box-shadow:0 20px 30px -14px rgba(90,20,60,.45);
+ background-image:repeating-linear-gradient(180deg,transparent 0 47px,rgba(80,120,200,.25) 47px 48px);background-position:0 34px}
+.pad .pin{left:50%}
+.pad h3{font:700 34px Caveat,cursive;color:var(--pink-d);margin:0 0 4px;line-height:1.2}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:86px 1fr;gap:12px;align-items:baseline;padding:4px 0;min-height:48px}
+.tl b{font-family:'Bagel Fat One';font-weight:400;font-size:24px;color:var(--ink)}
+.tl span{font:600 clamp(22px,2vw,26px)/1.25 Caveat,cursive}
+.tl span small{display:block;font:500 15px/1.3 Fredoka,system-ui,sans-serif;color:#6a5a7a;margin-top:2px}
+.phone{width:min(310px,100%);margin:0 auto;background:var(--ink);border-radius:44px;padding:12px;box-shadow:0 30px 50px -20px rgba(90,20,60,.6);transform:rotate(2deg)}
+.screen{background:#F4F1FA;border-radius:34px;overflow:hidden;min-height:560px;display:flex;flex-direction:column}
+.chathead{background:#fff;padding:20px 16px 12px;text-align:center;border-bottom:1px solid #e6e0f0}
+.chathead .av{width:46px;height:46px;border-radius:50%;margin:0 auto 4px;background:radial-gradient(circle at 35% 30%,#FFA6D2,#FF4FA3);display:grid;place-items:center;font-family:'Bagel Fat One';color:#fff;font-size:18px}
+.chathead b{font-size:15px}.chathead small{display:block;font-size:12px;color:#7a6a8a}
+.msgs{padding:14px 12px;display:flex;flex-direction:column;gap:10px;flex:1}
+.msg{align-self:flex-start;max-width:84%;background:#fff;border-radius:18px 18px 18px 6px;padding:9px 12px;font-size:15px;line-height:1.35;box-shadow:0 2px 4px rgba(26,21,48,.08)}
+.msg time{display:block;font-size:11px;color:#8a7a9a;margin-top:3px}
+.msg.img{padding:5px}.msg.img img{display:block;width:100%;border-radius:14px;aspect-ratio:4/3;object-fit:cover}
+.msg.img span{display:block;padding:6px 7px 2px}
+.msg.me{align-self:flex-end;background:#36B5F5;color:#fff;border-radius:18px 18px 6px 18px}
+.msg.me time{color:#DFF4FF}
+.loopnote{font:700 24px Caveat,cursive;text-align:center;margin:16px 0 0;color:var(--mint-d)}
+/* ---------- the week ---------- */
+.cal{padding:0 0 24px;overflow:hidden}
+.cal .rings{height:34px;background:var(--ink);border-radius:8px 8px 0 0;display:flex;justify-content:space-around;align-items:center;padding:0 30px}
+.cal .rings i{width:14px;height:34px;border-radius:8px;background:linear-gradient(90deg,#9aa3ad,#f3f6f8 45%,#8e97a1);margin-top:-22px;box-shadow:0 2px 2px rgba(0,0,0,.3)}
+.cal .ttl{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:20px clamp(16px,3vw,30px) 6px}
+.cal .ttl h3{font-family:'Bagel Fat One';font-weight:400;font-size:clamp(26px,3vw,36px);margin:0}
+.cal .ttl span{font:700 24px Caveat,cursive;color:#7a6a8a}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin:8px clamp(10px,2vw,24px) 0;border:3px solid var(--ink);border-radius:16px;overflow:hidden}
+.day{padding:12px 12px 18px;border-right:3px solid var(--ink);text-align:center;cursor:pointer;transition:background .2s}
+.day:last-child{border-right:0}
+.day .dn{font-weight:700;font-size:14px;letter-spacing:1.5px;text-transform:uppercase;padding:6px;margin:-12px -12px 12px;color:var(--ink);background:var(--dc);border-bottom:3px solid var(--ink)}
+.day svg{width:74px;height:74px;display:block;margin:0 auto 8px;overflow:visible}
+.day b{display:block;font-family:'Bagel Fat One';font-weight:400;font-size:21px;line-height:1.05;margin-bottom:6px}
+.day p{margin:0;font-size:15px;line-height:1.35;color:#4a3f5e}
+.day:hover{background:#FFFBEA}
+.d1{--dc:#C2FFAD}.d2{--dc:#FFC1DE}.d3{--dc:#A8E3FF}.d4{--dc:#FFC896}.d5{--dc:#FFF2A6}
+.calnote{font:700 22px Caveat,cursive;margin:14px clamp(16px,3vw,30px) 0;color:#7a6a8a}
+/* ---------- price ---------- */
+.coupons{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:clamp(16px,2.6vw,30px);align-items:center}
+.coupon{position:relative;background:#fff;border:3px dashed var(--ink);border-radius:20px;padding:28px 22px 24px;text-align:center;box-shadow:0 16px 26px -14px rgba(90,20,60,.45)}
+.coupon:before{content:"✂";position:absolute;top:-17px;left:22px;font-size:24px;background:#FFD9EA;padding:0 6px;line-height:1}
+.coupon .nm{font-weight:700;font-size:18px;text-transform:uppercase;letter-spacing:1.5px}
+.coupon .pr{font-family:'Bagel Fat One';font-weight:400;font-size:clamp(54px,5.6vw,72px);line-height:1;margin:8px 0 2px}
+.coupon .pr sup{font-size:.45em;vertical-align:.9em;margin-right:2px}
+.coupon .per{font-weight:600;color:#6a5a7a}
+.coupon .ds{font-size:16px;line-height:1.4;margin:12px 0 0}
+.coupon.feat{background:radial-gradient(circle at 30% 0%,#FFA6D2,#FF4FA3 55%,#E03588);color:#fff;border-color:#fff;outline:3px dashed var(--ink);outline-offset:6px;transform:rotate(-1.5deg);padding:36px 24px 30px}
+.coupon.feat .per{color:#FFE3F1}
+.coupon.feat:before{background:#FFD9EA;color:var(--ink);top:-27px}
+.coupon .tag{position:absolute;top:-24px;right:-12px;background:var(--sun);color:var(--ink);font-weight:700;font-size:15px;padding:8px 14px;border-radius:99px;transform:rotate(8deg);box-shadow:0 4px 0 #B08F00}
+.incl{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 12px;margin:34px auto 0;max-width:900px;padding:0;list-style:none}
+.incl li{background:#fff;padding:9px 16px 8px;font-weight:600;font-size:17px;box-shadow:0 3px 0 #d4d4d4,0 6px 8px rgba(90,20,60,.18);transform:rotate(var(--r,0deg))}
+.incl li:before{content:"✓ ";color:#1F9E55}
+.pricenote{text-align:center;font:700 26px Caveat,cursive;margin:22px 0 0;color:var(--pink-d)}
+/* ---------- waitlist: permission slip ---------- */
+.slip{max-width:820px;margin:0 auto;padding:clamp(26px,4vw,46px);background:#FFFDF6;border-radius:6px;transform:rotate(-.6deg)}
+.slip .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:3px double var(--ink);padding-bottom:12px;margin-bottom:18px}
+.slip .head h3{font-family:'Bagel Fat One';font-weight:400;font-size:clamp(28px,3.6vw,42px);margin:0;letter-spacing:1px;line-height:1}
+.slip .head small{display:block;font-weight:600;font-size:15px;color:#6a5a7a;margin-top:6px;letter-spacing:0}
+.slip .head .seal{flex:0 0 78px;height:78px;border-radius:50%;border:3px solid var(--pink);color:var(--pink);display:grid;place-items:center;text-align:center;font-weight:700;font-size:12px;line-height:1.1;transform:rotate(-12deg)}
+.slip p.say{font-size:19px;margin:0 0 18px;line-height:1.5}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}
+.f{display:flex;flex-direction:column;gap:4px}
+.f.full{grid-column:1/-1}
+.f label,.f .lb{font-weight:600;font-size:14px;letter-spacing:.6px;text-transform:uppercase;color:#4a3f5e}
+.f input,.f select{font:600 26px Caveat,cursive;color:#1F3FA8;border:0;border-bottom:2px dotted var(--ink);background:transparent;padding:4px 2px;outline:none;border-radius:0;width:100%}
+.f select{font:500 18px Fredoka,system-ui,sans-serif;color:var(--ink);padding:8px 2px}
+.f input:focus,.f select:focus{border-bottom:2px solid var(--pink)}
+.f input.bad{border-bottom:2px solid #E8263B;background:rgba(232,38,59,.06)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips label{position:relative;cursor:pointer;text-transform:none;letter-spacing:0}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips span{display:inline-block;min-width:54px;text-align:center;font:700 17px Fredoka,system-ui,sans-serif;color:var(--ink);padding:9px 12px;border:3px solid var(--ink);border-radius:12px;background:#fff;transition:transform .12s}
+.chips input:checked+span{background:var(--lime);transform:rotate(-3deg)}
+.chips input:focus-visible+span{outline:3px solid var(--pink);outline-offset:2px}
+.signrow{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-top:22px}
+.signrow .f{flex:1 1 260px}
+.err{color:#C41E35;font-weight:600;font-size:15px;min-height:20px;margin:10px 0 0}
+.stamp{display:none;position:absolute;left:50%;top:44%;opacity:0;pointer-events:none;border:6px solid #1F9E55;color:#1F9E55;border-radius:14px;padding:12px 22px;text-align:center;font-family:'Bagel Fat One';font-size:clamp(30px,4.6vw,50px);line-height:1;background:rgba(255,253,246,.85);white-space:nowrap}
+.stamp small{display:block;font:600 15px Fredoka,system-ui,sans-serif;margin-top:6px;white-space:normal}
+.demo{font-size:14px;color:#7a6a8a;margin:14px 0 0}
+/* ---------- FAQ ---------- */
+.faqs{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 26px;align-items:start}
+.faq{background:var(--bg);padding:6px 20px;box-shadow:0 12px 16px -8px rgba(90,20,60,.4);transform:rotate(var(--r))}
+.faq summary{list-style:none;cursor:pointer;font:700 clamp(24px,2.2vw,28px)/1.15 Caveat,cursive;padding:14px 30px 14px 0;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";position:absolute;right:0;top:10px;font:700 28px Fredoka,system-ui,sans-serif;transition:transform .2s}
+.faq[open] summary:after{transform:rotate(45deg)}
+.faq p{margin:0 0 16px;font-size:17px;line-height:1.5}
+.q1{--bg:#FFF27A;--r:-1deg}.q2{--bg:#FFB3DA;--r:1deg}.q3{--bg:#A9F28F;--r:.5deg}.q4{--bg:#9FE3FF;--r:-1.2deg}.q5{--bg:#FFC994;--r:.8deg}.q6{--bg:#D7C6FF;--r:-.6deg}
+/* ---------- footer ---------- */
+.foot{margin-top:clamp(70px,9vw,110px);background:var(--ink);color:#fff;padding:50px clamp(16px,4vw,48px) 30px;text-align:center}
+.foot .fb{font-family:'Bagel Fat One';font-size:clamp(34px,4.4vw,52px);line-height:1}
+.foot .fb small{display:block;font:700 28px Caveat,cursive;color:#FF9BCB}
+.foot p{margin:14px 0 0;font-size:17px;opacity:.9}
+.foot .cta{margin-top:22px}
+.foot .mock{font-size:13px;opacity:.55;margin-top:30px}
+@media (max-width:900px){
+ .top nav a:not(.go){display:none}
+ .fridge{grid-template-columns:1fr;min-height:0;border-radius:32px}
+ .handle{left:8px;width:12px;top:9%;height:15%}
+ .letters{margin-left:10px}
+ .spots{left:auto;right:14px;top:58px;width:92px;height:92px;font-size:12px}
+ .spots b{font-size:34px}
+ .right{min-height:500px;margin-top:10px}
+ .polaroid{right:auto;left:6%;width:78%}
+ .notepad{left:auto;right:-2%;bottom:0;width:205px;font-size:20px}
+ .drawing{right:auto;left:-1%;bottom:40px;width:150px;transform:rotate(-6deg)}
+ .hint{left:auto;right:24px;top:12px;font-size:20px}
+ .words{margin:14px 0 18px}
+ .cta{padding:14px 22px;font-size:18px}
+ .meet,.aft{grid-template-columns:1fr}
+ .bigpol{max-width:360px;margin:16px auto 0}
+ .stars{grid-template-columns:1fr}
+ .days{grid-template-columns:1fr}
+ .day{border-right:0;border-bottom:3px solid var(--ink);display:grid;grid-template-columns:64px 1fr;gap:4px 14px;text-align:left;align-items:center;padding:0 14px 0 0}
+ .day:last-child{border-bottom:0}
+ .day .dn{grid-column:1/-1;margin:0 -14px 0 0;text-align:left;padding-left:14px}
+ .day svg{width:56px;height:56px;margin:12px 0 12px 12px;grid-row:2/4}
+ .day b{margin:12px 0 0;font-size:20px}
+ .day p{margin:0 0 12px}
+ .coupons{grid-template-columns:1fr;max-width:440px;margin:0 auto}
+ .coupon.feat{order:-1;margin:0 8px}
+ .fgrid{grid-template-columns:1fr}
+ .faqs{grid-template-columns:1fr}
+ .slip .head .seal{flex-basis:64px;height:64px;font-size:10px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#">The 2:30 Club<small>with Taylor</small></a>
+  <nav><a href="#taylor">Meet Taylor</a><a href="#week">The week</a><a href="#price">Price</a><a href="#faq">FAQ</a><a class="go" href="#waitlist">Join the waitlist</a></nav>
+</header>
+
+<!-- ======================= THE FRIDGE ======================= -->
+<div class="wrap">
+  <section class="fridge" id="fridge" aria-label="A fridge door covered in magnets">
+    <div class="handle" aria-hidden="true"></div>
+    <div class="hint" id="hint">psst… drag the magnets!</div>
+    <div class="spots" id="spots" aria-label="Only 3 spots">only<b>3</b>spots!</div>
+    <div class="left">
+      <h1 class="letters" aria-label="The 2:30 Club">
+        <span class="row small" aria-hidden="true"><span class="mag c6"><i>T</i></span><span class="mag c4"><i>H</i></span><span class="mag c5"><i>E</i></span></span>
+        <span class="row" aria-hidden="true"><span class="mag c1"><i>2</i></span><span class="dots"><span class="dot"></span><span class="dot"></span></span><span class="mag c3"><i>3</i></span><span class="mag c2"><i>0</i></span></span>
+        <span class="row" aria-hidden="true"><span class="mag c4"><i>C</i></span><span class="mag c5"><i>L</i></span><span class="mag c6"><i>U</i></span><span class="mag c1"><i>B</i></span></span>
+      </h1>
+      <div class="words" aria-label="With Taylor: pick-up at the 2:30 bell, adventures, homework done, home by 6. Atascocita, TX. Ages 3 to 10.">
+        <span class="wm b">with Taylor</span><span class="wm">pick-up</span><span class="wm">at</span><span class="wm">the</span><span class="wm b">2:30 bell</span><span class="wm">·</span><span class="wm">adventures</span><span class="wm">·</span><span class="wm b">homework done</span><span class="wm">·</span><span class="wm b">home by 6</span><span class="wm">Atascocita, TX</span><span class="wm">ages 3–10</span>
+      </div>
+      <div class="ctas"><a class="cta" href="#waitlist">Join the waitlist</a><a class="cta w" href="#week">See the week</a></div>
+    </div>
+    <div class="right">
+      <figure class="polaroid" id="photo"><span class="pin"></span><img src="assets/photos/park-run.jpg" alt="Kids running across a park in the afternoon sun"><figcaption>park day! ♡</figcaption></figure>
+      <div class="drawing" id="drawing" aria-label="A kid's crayon drawing of Taylor and a kid by a house">
+        <svg viewBox="0 0 260 210">
+          <path d="M6 8 L250 4 L254 200 L10 206 Z" fill="#fff"/>
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
+            <circle cx="42" cy="42" r="18" stroke="#FFC400" fill="#FFE94D"/>
+            <path d="M42 12v-6M42 72v6M12 42H5M72 42h7M20 20l-5-5M64 64l5 5M64 20l5-5M20 64l-5 5" stroke="#FFC400"/>
+            <path d="M150 30 a56 56 0 0 1 96 0" stroke="#FF4FA3"/><path d="M160 36 a46 46 0 0 1 76 0" stroke="#FFC400"/><path d="M170 42 a36 36 0 0 1 56 0" stroke="#36B5F5"/>
+            <path d="M120 170 V112 H190 V170" stroke="#FF6B4A"/><path d="M112 114 L155 80 L198 114" stroke="#8C6BFF"/><path d="M146 170 v-28 h18 v28" stroke="#8C6BFF"/>
+            <path d="M14 182 q20 -10 40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#3CC25B"/>
+            <circle cx="58" cy="104" r="12" stroke="#1A1530"/><path d="M48 98 q-10 18 -4 30 M68 98 q10 18 4 30" stroke="#8A4B2A"/>
+            <path d="M58 116 v34 M58 150 l-12 22 M58 150 l12 22 M58 126 l-16 14 M58 126 l22 12" stroke="#1A1530"/>
+            <path d="M48 130 h20 l6 22 h-32 z" stroke="#FF4FA3" fill="#FFC1DE"/>
+            <circle cx="96" cy="128" r="9" stroke="#1A1530"/><path d="M96 137 v22 M96 159 l-8 14 M96 159 l8 14 M96 143 l-16 -4 M96 143 l12 8" stroke="#1A1530"/>
+          </g>
+          <text x="20" y="200" font-family="Gochi Hand" font-size="20" fill="#1A1530">ME + TAYLOR</text>
+        </svg>
+      </div>
+      <div class="notepad" id="notepad"><span class="pin blue"></span><h3>Today's plan</h3>
+        <ul><li>pick up at 2:30</li><li>park + snack</li><li>homework (all of it!)</li><li>one more game</li><li>home by 6</li></ul>
+      </div>
+    </div>
+    <div class="badge" aria-hidden="true">The 2:30 Club</div>
+  </section>
+</div>
+
+<!-- ======================= MEET TAYLOR ======================= -->
+<section class="sec" id="taylor">
+  <p class="kick">the grown-up in charge</p>
+  <h2 class="h2">Meet <span>Taylor</span></h2>
+  <div class="meet">
+    <figure class="bigpol rise"><span class="tape c"></span>
+      <div class="ph">
+        <svg viewBox="0 0 200 220" aria-hidden="true"><g stroke="#1A1530" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M100 20 C58 20 40 52 42 92 C44 124 34 150 28 176 C46 180 60 176 70 168 L130 168 C140 176 154 180 172 176 C166 150 156 124 158 92 C160 52 142 20 100 20Z" fill="#6B3F22"/>
+          <path d="M36 214 C40 168 70 150 100 150 C130 150 160 168 164 214" fill="#FF8FC5"/>
+          <path d="M86 128 V152 H114 V128" fill="#E8B48F"/>
+          <ellipse cx="100" cy="92" rx="38" ry="42" fill="#E8B48F"/>
+          <path d="M62 84 C66 54 86 44 106 46 C92 58 80 70 62 84Z" fill="#6B3F22"/>
+          <path d="M104 46 C124 46 138 60 140 84 C128 70 116 60 104 46Z" fill="#6B3F22"/>
+          <path d="M50 120 C46 140 40 156 34 170 M150 120 C154 140 160 156 166 170" fill="none" stroke-width="4"/>
+          <circle cx="86" cy="96" r="4.5" fill="#1A1530" stroke="none"/><circle cx="114" cy="96" r="4.5" fill="#1A1530" stroke="none"/>
+          <path d="M88 114 Q100 124 112 114" fill="none"/>
+          <circle cx="75" cy="110" r="7" fill="#FF9EC4" stroke="none" opacity=".8"/><circle cx="125" cy="110" r="7" fill="#FF9EC4" stroke="none" opacity=".8"/>
+          <path d="M148 52 l4 9 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1z" fill="#FFE94D" stroke-width="3"/>
+        </g></svg>
+        <em>Taylor's real photo goes here</em>
+      </div>
+      <figcaption>hi, I'm Taylor! ♡</figcaption>
+    </figure>
+    <div>
+      <div class="paper letter rise"><span class="pin pink"></span><span class="pin lime r"></span>
+        <h3>Hi, parents!</h3>
+        <p>I've spent 5+ years with kids: years at one school as a certified teacher, and even caring for kids overseas.</p>
+        <p>I started the 2:30 Club because the hours after school should be the best part of a kid's day, not more sitting around. Small group, real adventures, homework done, and home to you by 6.</p>
+        <p class="sig">— Taylor ♡</p>
+      </div>
+      <ul class="stars" aria-label="Why parents trust Taylor">
+        <li><svg viewBox="0 0 50 50"><use href="#gold"/></svg>Certified teacher</li>
+        <li><svg viewBox="0 0 50 50"><use href="#gold"/></svg>5+ years with kids</li>
+        <li><svg viewBox="0 0 50 50"><use href="#gold"/></svg>CPR + first aid certified</li>
+        <li><svg viewBox="0 0 50 50"><use href="#gold"/></svg>Background checked</li>
+        <li><svg viewBox="0 0 50 50"><use href="#gold"/></svg>Parent references</li>
+        <li><svg viewBox="0 0 50 50"><use href="#gold"/></svg>A car seat or booster for every kid</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= THE AFTERNOON ======================= -->
+<section class="sec" id="afternoon">
+  <p class="kick">every school day</p>
+  <h2 class="h2">The afternoon, <span>start to finish</span></h2>
+  <p class="lede">Same cozy rhythm every day, so kids know what's next. And you're never wondering where they are.</p>
+  <div class="aft">
+    <div class="pad rise"><span class="pin blue"></span>
+      <h3>Today's plan</h3>
+      <ol class="tl">
+        <li><b>2:30</b><span>Pick-up at the bell<small>Taylor texts you the moment your kid is in the car.</small></span></li>
+        <li><b>3:00</b><span>Adventure of the day<small>Park, art, science, sports. See the week below.</small></span></li>
+        <li><b>3:45</b><span>Snack + homework<small>Help from a certified teacher, start to finish.</small></span></li>
+        <li><b>4:45</b><span>One more round of fun<small>Games and crafts before the ride home.</small></span></li>
+        <li><b>5:30</b><span>Door to door, home by 6<small>A text when they're safely at your door.</small></span></li>
+      </ol>
+    </div>
+    <div>
+      <div class="phone" aria-label="Example of the texts parents get">
+        <div class="screen">
+          <div class="chathead"><div class="av">T</div><b>Taylor · 2:30 Club</b><small>Text Message</small></div>
+          <div class="msgs">
+            <div class="msg">Got Maya! She's buckled in and we're off 🎒<time>2:34 PM</time></div>
+            <div class="msg img"><img src="assets/photos/painting-sun.jpg" alt="Kids painting a sun"><span>Art day masterpiece in progress 🎨</span><time>&nbsp;3:20 PM</time></div>
+            <div class="msg">Homework ✓ all done. She nailed her spelling words!<time>4:30 PM</time></div>
+            <div class="msg me">You're the best 😭🙏<time>4:31 PM</time></div>
+            <div class="msg">Dropped off at home ✓ See you tomorrow!<time>5:48 PM</time></div>
+          </div>
+        </div>
+      </div>
+      <p class="loopnote">pick-up text · photo of the day · drop-off text</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= THE WEEK ======================= -->
+<section class="sec" id="week">
+  <p class="kick">a sample week</p>
+  <h2 class="h2">Every day's <span>an adventure</span></h2>
+  <p class="lede">Tap around. Real plans change with the seasons, the weather and what the kids are into.</p>
+  <div class="paper cal rise">
+    <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ttl"><h3>This week at the 2:30 Club</h3><span>(sample)</span></div>
+    <div class="days">
+      <div class="day d1"><div class="dn">Mon</div>
+        <svg viewBox="0 0 80 80" aria-hidden="true"><g stroke="#1A1530" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M30 74 V44" fill="none" stroke="#8A4B2A" stroke-width="6"/><path d="M30 74 V44" fill="none"/><path d="M30 48 C10 50 4 34 12 26 C10 12 26 4 34 10 C44 2 60 10 56 24 C64 32 56 50 40 46 C36 50 32 50 30 48Z" fill="#7CF05A"/><path d="M8 74 H72" fill="none"/><path d="M50 74 V56 M66 74 V56 M48 56 H68" fill="none"/><path d="M54 56 V66 H62 V56" fill="none" stroke-width="3"/><circle cx="66" cy="14" r="7" fill="#FFE94D"/></g></svg>
+        <b>Park day</b><p>Slides, swings, chalk and a whole lot of running.</p></div>
+      <div class="day d2"><div class="dn">Tue</div>
+        <svg viewBox="0 0 80 80" aria-hidden="true"><g stroke="#1A1530" stroke-width="4" stroke-linejoin="round"><path d="M40 8 C64 8 76 26 72 42 C68 56 54 50 50 58 C46 68 54 74 40 74 C18 74 6 58 6 40 C6 22 20 8 40 8Z" fill="#FFE7C2"/><circle cx="24" cy="32" r="6" fill="#FF4FA3"/><circle cx="40" cy="22" r="6" fill="#4FC3FF"/><circle cx="56" cy="30" r="6" fill="#7CF05A"/><circle cx="22" cy="52" r="6" fill="#FFE94D"/></g></svg>
+        <b>Art day</b><p>Painting, clay and big messy crafts (we clean up!).</p></div>
+      <div class="day d3"><div class="dn">Wed</div>
+        <svg viewBox="0 0 80 80" aria-hidden="true"><g stroke="#1A1530" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M30 8 H50 M34 8 V30 L14 66 C12 72 16 74 20 74 H60 C64 74 68 72 66 66 L46 30 V8" fill="#fff"/><path d="M22 54 H58 L66 66 C68 72 64 74 60 74 H20 C16 74 12 72 14 66Z" fill="#8C6BFF"/><circle cx="34" cy="62" r="3" fill="#fff" stroke="none"/><circle cx="46" cy="66" r="2.5" fill="#fff" stroke="none"/></g></svg>
+        <b>Science day</b><p>Slime, volcanoes and "what happens if…" experiments.</p></div>
+      <div class="day d4"><div class="dn">Thu</div>
+        <svg viewBox="0 0 80 80" aria-hidden="true"><g stroke="#1A1530" stroke-width="4" stroke-linejoin="round"><circle cx="40" cy="40" r="32" fill="#fff"/><path d="M40 28 l11 8 -4 13 h-14 l-4 -13z" fill="#1A1530"/><path d="M40 8 v20 M51 36 l18 -6 M47 49 l10 15 M33 49 l-10 15 M29 36 l-18 -6" fill="none"/></g></svg>
+        <b>Sports day</b><p>Soccer, relay races and team games outside.</p></div>
+      <div class="day d5"><div class="dn">Fri</div>
+        <svg viewBox="0 0 80 80" aria-hidden="true"><g stroke="#1A1530" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M14 34 H66 L60 72 H20Z" fill="#FF8A2B"/><path d="M22 34 C22 14 58 14 58 34" fill="none"/><path d="M18 46 H62 M20 58 H60" stroke-width="3"/><path d="M62 10 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1z" fill="#FFE94D" stroke-width="2.5"/></g></svg>
+        <b>Fun Friday</b><p>Picnic, library stop or splash pad. The kids vote!</p></div>
+    </div>
+    <p class="calnote">+ homework time every single day, no matter the adventure ✎</p>
+  </div>
+</section>
+
+<!-- ======================= PRICE ======================= -->
+<section class="sec" id="price">
+  <p class="kick">simple pricing</p>
+  <h2 class="h2">Babysitter, tutor and <span>ride home</span> in one</h2>
+  <p class="lede">No sign-up fees and no surprises. Pay by the week.</p>
+  <div class="coupons">
+    <div class="coupon rise"><div class="nm">Drop-in day</div><div class="pr"><sup>$</sup>100</div><div class="per">per kid, per day</div><p class="ds">Need just one afternoon? Grab a day when there's room.</p></div>
+    <div class="coupon feat rise"><span class="tag">best value!</span><div class="nm">Weekly plan</div><div class="pr"><sup>$</sup>375</div><div class="per">per kid, per week</div><p class="ds">Monday to Friday, every adventure, every ride home. Works out to $75 a day.</p></div>
+    <div class="coupon rise"><div class="nm">Sibling plan</div><div class="pr"><sup>$</sup>325</div><div class="per">per extra kid, per week</div><p class="ds">Brothers and sisters ride together and save.</p></div>
+  </div>
+  <ul class="incl" aria-label="Every plan includes">
+    <li style="--r:-2deg">Pick-up at the bell</li><li style="--r:1.5deg">Adventure of the day</li><li style="--r:-1deg">Snack</li><li style="--r:2deg">Homework help from a certified teacher</li><li style="--r:-1.5deg">Door-to-door ride home</li><li style="--r:1deg">Texts + photos for you</li>
+  </ul>
+  <p class="pricenote">only 3 kids at a time, so every kid really gets seen ♡</p>
+</section>
+
+<!-- ======================= WAITLIST ======================= -->
+<section class="sec" id="waitlist">
+  <p class="kick" style="display:block;text-align:center">spots go in waitlist order</p>
+  <h2 class="h2" style="text-align:center">Join the <span>waitlist</span></h2>
+  <p class="lede" style="text-align:center;margin-left:auto;margin-right:auto">Fill out the permission slip. Taylor reaches out when a spot opens at your kid's school.</p>
+  <form class="paper slip" id="slip" novalidate>
+    <span class="tape l"></span><span class="tape r"></span>
+    <div class="head"><div><h3>PERMISSION SLIP</h3><small>The 2:30 Club · Atascocita, TX</small></div><div class="seal">2:30<br>CLUB<br>★</div></div>
+    <p class="say">Yes! I'd like my kid to join the 2:30 Club.</p>
+    <div class="fgrid">
+      <div class="f"><label for="pname">Parent name</label><input id="pname" name="pname" autocomplete="name" required></div>
+      <div class="f"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel"></div>
+      <div class="f"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email"></div>
+      <div class="f"><label for="kid">Kid's first name + age</label><input id="kid" name="kid" placeholder="" required></div>
+      <div class="f"><label for="school">School</label>
+        <select id="school" name="school" required><option value="">Pick one…</option><option>Example Elementary</option><option>Sample Elementary</option><option>A preschool nearby</option><option>Another school</option></select></div>
+      <div class="f"><label for="start">Want to start</label>
+        <select id="start" name="start"><option>As soon as possible</option><option>Next semester</option><option>Next school year</option><option>Just curious for now</option></select></div>
+      <div class="f full"><span class="lb">Days you need</span>
+        <div class="chips" role="group" aria-label="Days you need">
+          <label><input type="checkbox" name="days" value="Mon" checked><span>Mon</span></label>
+          <label><input type="checkbox" name="days" value="Tue" checked><span>Tue</span></label>
+          <label><input type="checkbox" name="days" value="Wed" checked><span>Wed</span></label>
+          <label><input type="checkbox" name="days" value="Thu" checked><span>Thu</span></label>
+          <label><input type="checkbox" name="days" value="Fri" checked><span>Fri</span></label>
+        </div></div>
+    </div>
+    <div class="signrow">
+      <div class="f"><label for="sign">Parent signature (just type your name)</label><input id="sign" name="sign"></div>
+      <button class="cta" type="submit" id="send">Add me to the waitlist ✎</button>
+    </div>
+    <p class="err" id="err" role="alert"></p>
+    <div class="stamp" id="stamp" aria-hidden="true">YOU'RE ON<br>THE LIST!<small>Taylor will text you when a spot opens.</small></div>
+    <p class="demo">Mock-up: this form doesn't send anything yet. The real one goes straight to Taylor.</p>
+  </form>
+</section>
+
+<!-- ======================= FAQ ======================= -->
+<section class="sec" id="faq">
+  <p class="kick">good questions</p>
+  <h2 class="h2">Parents <span>ask</span></h2>
+  <div class="faqs">
+    <details class="faq q1"><summary>What if my kid is sick?</summary><p>Keep them home and send Taylor a quick text. Sick days aren't refunded, but you can swap for a drop-in day when there's room.</p></details>
+    <details class="faq q2"><summary>Early-release days and holidays?</summary><p>Taylor posts the plan for those days a week ahead. Extra hours on early-release days are added at a set rate.</p></details>
+    <details class="faq q3"><summary>What about snacks and allergies?</summary><p>Taylor brings a healthy snack every day and plans around every allergy on your kid's form.</p></details>
+    <details class="faq q4"><summary>Which schools do you pick up from?</summary><p>Right now: one or two schools in Atascocita. Join the waitlist with your school and Taylor will tell you if it's on the route.</p></details>
+    <details class="faq q5"><summary>How do I pay?</summary><p>Weekly, by Zelle or Venmo, at the start of each week. No sign-up fee.</p></details>
+    <details class="faq q6"><summary>Is there a contract?</summary><p>No long contract. Just two weeks' notice if your plans change, so the spot can go to the next family.</p></details>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="fb">The 2:30 Club<small>with Taylor</small></div>
+  <p>After-school adventures, homework help and a ride home · Atascocita, TX</p>
+  <p>Text Taylor: (555) 230-0230 · email coming soon</p>
+  <a class="cta" href="#waitlist">Join the waitlist</a>
+  <p class="mock">Mock-up for Taylor: name, prices, schedule, contact details and stock photos are placeholders.</p>
+</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="gg" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFF6B0"/><stop offset=".45" stop-color="#FFC928"/><stop offset="1" stop-color="#E09A00"/></radialGradient>
+  <symbol id="gold" viewBox="0 0 50 50"><path d="M25 3 L31.5 17.2 L47 18.9 L35.3 29.3 L38.7 44.6 L25 36.7 L11.3 44.6 L14.7 29.3 L3 18.9 L18.5 17.2 Z" fill="url(#gg)" stroke="#B87A00" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 20 L22 19" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/></symbol>
+</defs></svg>
+
+<script src="assets/js/gsap.min.js"></script>
+<script src="assets/js/Draggable.min.js"></script>
+<script src="assets/js/InertiaPlugin.min.js"></script>
+<script src="assets/js/ScrollTrigger.min.js"></script>
+<script>
+gsap.registerPlugin(Draggable, InertiaPlugin, ScrollTrigger);
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* ---- fridge ---- */
+  var tilts = [-6,4,-3,7,-5,3,-8,5,-2,6,-4,8];
+  var mags = gsap.utils.toArray('.mag, .dots');
+  mags.forEach(function(m,i){ gsap.set(m, {rotation:tilts[i%tilts.length]}); });
+  gsap.utils.toArray('.wm').forEach(function(w,i){ gsap.set(w, {rotation:(i%2?1.5:-1.5)*(1+(i%3))/2}); });
+  if (!reduce){
+    gsap.from(mags, {y:function(i){return -500 - i*30;}, opacity:0, duration:1.05, ease:'bounce.out', stagger:.07, delay:.2});
+    gsap.from('.wm', {scale:0, opacity:0, duration:.4, ease:'back.out(3)', stagger:.03, delay:1.1});
+    gsap.from('#photo', {y:-80, rotation:-12, opacity:0, duration:.9, ease:'back.out(1.6)', delay:.6});
+    gsap.from('#notepad', {x:60, rotation:12, opacity:0, duration:.8, ease:'back.out(1.6)', delay:.9});
+    gsap.from('#drawing', {y:60, opacity:0, duration:.8, ease:'back.out(1.6)', delay:1});
+    gsap.from('#spots', {scale:0, rotation:-90, duration:.7, ease:'back.out(2.4)', delay:1.4});
+    gsap.from('#hint', {opacity:0, y:-10, duration:.5, delay:2});
+    gsap.to('#hint', {rotation:-2, yoyo:true, repeat:-1, duration:1.2, ease:'sine.inOut', delay:2.4});
+  }
+  var z = 10;
+  Draggable.create('.mag, .dots, #photo, #notepad, #drawing, #spots', {
+    bounds:'#fridge', inertia:true, edgeResistance:.75,
+    onPress:function(){ this.target.style.zIndex = ++z; if (!this.target.style.position) this.target.style.position = 'relative'; gsap.to(this.target, {scale:1.08, duration:.15}); },
+    onRelease:function(){ gsap.to(this.target, {scale:1, duration:.3, ease:'back.out(3)'}); },
+    onDragStart:function(){ gsap.to('#hint', {opacity:0, duration:.3}); }
+  });
+  // the "only 3 spots" magnet is absolutely positioned; keep it that way when dragged
+  document.getElementById('spots').style.position = 'absolute';
+
+  /* ---- sections rise in as you scroll ---- */
+  if (!reduce){
+    gsap.utils.toArray('.rise').forEach(function(el){
+      gsap.from(el, {y:50, opacity:0, duration:.8, ease:'back.out(1.4)', scrollTrigger:{trigger:el, start:'top 88%'}});
+    });
+    gsap.from('.stars li', {x:-30, opacity:0, duration:.45, stagger:.08, ease:'back.out(2)', scrollTrigger:{trigger:'.stars', start:'top 90%'}});
+    gsap.from('.stars svg', {scale:0, rotation:-180, duration:.6, stagger:.08, ease:'back.out(2.4)', scrollTrigger:{trigger:'.stars', start:'top 90%'}});
+    gsap.from('.msg', {y:20, opacity:0, scale:.9, transformOrigin:'0 100%', duration:.4, stagger:.45, ease:'back.out(2)', scrollTrigger:{trigger:'.phone', start:'top 75%'}});
+    gsap.from('.tl li', {x:-20, opacity:0, duration:.4, stagger:.12, scrollTrigger:{trigger:'.tl', start:'top 85%'}});
+    gsap.from('.day', {y:30, opacity:0, duration:.5, stagger:.1, ease:'back.out(1.8)', scrollTrigger:{trigger:'.days', start:'top 88%'}});
+    gsap.from('.incl li', {scale:0, opacity:0, duration:.4, stagger:.06, ease:'back.out(3)', scrollTrigger:{trigger:'.incl', start:'top 92%'}});
+    gsap.from('.faq', {y:30, opacity:0, duration:.5, stagger:.07, ease:'back.out(1.6)', scrollTrigger:{trigger:'.faqs', start:'top 90%'}});
+  }
+  // gold stars spin when tapped; calendar days wiggle when tapped
+  gsap.utils.toArray('.stars svg').forEach(function(s){ s.addEventListener('click', function(){ gsap.fromTo(s, {rotation:0}, {rotation:360, duration:.6, ease:'back.out(2)'}); }); });
+  gsap.utils.toArray('.day').forEach(function(d){ d.addEventListener('click', function(){ var ic=d.querySelector('svg'); gsap.fromTo(ic, {rotation:0, scale:1}, {keyframes:[{rotation:-14, scale:1.15, duration:.12},{rotation:12, duration:.12},{rotation:-6, duration:.12},{rotation:0, scale:1, duration:.3, ease:'elastic.out(1,.4)'}]}); }); });
+
+  /* ---- permission slip (demo only: nothing is sent) ---- */
+  var form = document.getElementById('slip'), err = document.getElementById('err'), stamp = document.getElementById('stamp');
+  gsap.set(stamp, {xPercent:-50, yPercent:-50, rotation:-12, scale:3});
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var need = [], f = form.elements;
+    [f.pname, f.kid].forEach(function(i){ i.classList.toggle('bad', !i.value.trim()); if (!i.value.trim()) need.push(i); });
+    var contact = f.phone.value.trim() || f.email.value.trim();
+    f.phone.classList.toggle('bad', !contact); f.email.classList.toggle('bad', !contact);
+    if (!contact) need.push(f.phone);
+    var school = f.school.value; f.school.classList.toggle('bad', !school); if (!school) need.push(f.school);
+    var days = form.querySelectorAll('input[name=days]:checked').length;
+    if (!days) need.push(form.querySelector('input[name=days]'));
+    if (need.length){
+      err.textContent = 'Almost! Add ' + [!f.pname.value.trim() && 'your name', !contact && 'a phone or email', !f.kid.value.trim() && "your kid's name", !school && 'the school', !days && 'at least one day'].filter(Boolean).join(', ') + '.';
+      need[0].focus(); gsap.fromTo(form, {x:-8}, {x:0, duration:.5, ease:'elastic.out(1,.3)'}); return;
+    }
+    err.textContent = '';
+    form.dataset.done = '1';
+    stamp.style.display = 'block';
+    gsap.fromTo(stamp, {opacity:0, scale:3, rotation:-30}, {opacity:1, scale:1, rotation:-12, duration:.45, ease:'back.out(1.6)'});
+    gsap.fromTo(form, {y:0}, {y:6, duration:.08, yoyo:true, repeat:1, delay:.38});
+    document.getElementById('send').textContent = 'On the list ✓';
+  });
+})();
+</script>
+</body>
+</html>
